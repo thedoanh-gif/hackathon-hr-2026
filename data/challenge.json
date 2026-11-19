@@ -1,0 +1,15 @@
+{
+  "_ghi_chu": "Challenge của Hackathon. Thêm video một Team: chép file vào media/challenge/ rồi thêm một dòng vào 'videos'. Không ghi thẳng chủ đề Team vào đây.",
+  "ma": "challenge-1",
+  "ten": "Team Reveal",
+  "tu": "2026-11-19",
+  "han_nop": "2026-11-29T23:59:00+07:00",
+  "video_thong_bao": {
+    "src": "media/challenge1.mp4",
+    "src_mobile": "media/challenge1-m.mp4",
+    "poster": "media/challenge1-poster.webp",
+    "poster_mobile": "media/challenge1-poster-m.webp"
+  },
+  "videos": [],
+  "_mau_video": { "team": 1, "src": "media/challenge/team01.mp4", "poster": "media/challenge/team01.webp", "ngay": "2026-11-25" }
+}

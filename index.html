@@ -10,6 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23234C87'/><rect x='8' y='8' width='7' height='16' fill='%23fff'/><rect x='17' y='8' width='7' height='7' fill='%23B88A2D'/></svg>">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/challenge.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -24,6 +25,7 @@
       <span>HR Day Hackathon <b>2026</b></span>
     </a>
     <nav class="nav__links" aria-label="Mục chính">
+      <a href="#challenge">Challenge</a>
       <a href="#lo-trinh">Lộ trình</a>
       <a href="#cac-doi">Các Team</a>
       <a href="#tieu-chi">Tiêu chí</a>
@@ -68,6 +70,52 @@
         </div>
         <figcaption><span class="eyebrow eyebrow--s">Khởi động</span> Video kickoff · 05/11/2026</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <!-- 1a · CHALLENGE #1 · TEAM REVEAL (dữ liệu: data/challenge.json) -->
+  <section class="sec sec--chal" id="challenge" data-ground="light">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:challenge.1">Challenge #1 · 19/11 – 29/11</p>
+          <h2 class="h2 rv" data-ed="html:challenge.2">Team <mark class="hl">Reveal</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:challenge.3">Mỗi Team quay một video 1 – 1,5 phút: giới thiệu thành viên, “siêu năng lực” của từng người, chốt bằng slogan và hé lộ chút chút về chủ đề.</p>
+      </header>
+      <div class="chal">
+        <figure class="chal__media rv">
+          <div class="vcard">
+            <video id="chal-video" muted loop playsinline preload="none" aria-label="Video thông báo Challenge #1 Team Reveal"
+                   data-src="media/challenge1.mp4" data-src-mobile="media/challenge1-m.mp4"
+                   poster="media/challenge1-poster.webp" data-poster-mobile="media/challenge1-poster-m.webp"></video>
+            <button class="vcard__play" type="button" aria-label="Phát video thông báo có tiếng">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Bấm nút phát để nghe có tiếng</figcaption>
+        </figure>
+        <div class="chal__info rv">
+          <ol class="chal__steps">
+            <li><b>01</b><div><h3 data-ed="html:challenge.4">Thành viên</h3><p data-ed="html:challenge.5">Ai là ai trong Team?</p></div></li>
+            <li><b>02</b><div><h3 data-ed="html:challenge.6">Thế mạnh</h3><p data-ed="html:challenge.7">“Siêu năng lực” của từng người</p></div></li>
+            <li><b>03</b><div><h3 data-ed="html:challenge.8">Slogan + hé lộ</h3><p data-ed="html:challenge.9">Câu chốt và gợi ý chút chút về chủ đề</p></div></li>
+          </ol>
+          <div class="chal__due">
+            <span class="eyebrow eyebrow--s">Hạn nộp</span>
+            <strong data-ed="html:challenge.10">Hết Chủ nhật 29/11</strong>
+            <span class="chal__left" id="chal-left" aria-live="off"></span>
+          </div>
+          <p class="chal__note" data-ed="html:challenge.11">Quay bằng điện thoại cũng được. Quay xong, gửi video về Ban tổ chức. <b>Có giải thưởng!</b></p>
+        </div>
+      </div>
+      <div class="chal__gal">
+        <div class="chal__galhead">
+          <h3 class="h3" data-ed="html:challenge.12">Video của các Team</h3>
+          <span class="chal__count" id="chal-count"></span>
+        </div>
+        <div class="chal__grid" id="chal-grid"></div>
+      </div>
     </div>
   </section>
 
@@ -257,5 +305,6 @@
 <noscript><p class="noscript">Trang cần bật JavaScript để hiển thị dữ liệu.</p></noscript>
 <script src="js/plexus.js"></script>
 <script type="module" src="js/site.js"></script>
+<script type="module" src="js/challenge.js"></script>
 </body>
 </html>

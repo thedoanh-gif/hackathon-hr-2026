@@ -1,0 +1,47 @@
+/* Challenge #1 · Team Reveal (19/11/2026) */
+.sec--chal .sec__head{margin-bottom:clamp(36px,5vw,56px)}
+.chal{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,4vw,56px);align-items:start}
+.chal__media{margin:0}
+.chal__media figcaption{margin-top:14px;font-size:14px;color:var(--text-2)}
+.sec--chal .vcard{border-color:rgba(39,54,74,.1);box-shadow:0 30px 70px -36px rgba(22,36,58,.45)}
+
+.chal__steps{list-style:none;margin:0;padding:0;border-top:1px solid rgba(39,54,74,.14)}
+.chal__steps li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(39,54,74,.14)}
+.chal__steps b{font:700 26px/1 var(--serif);color:var(--accent);font-variant-numeric:tabular-nums}
+.chal__steps h3{font:700 20px/1.3 var(--serif);margin:0;color:var(--primary-deep)}
+.chal__steps p{margin:2px 0 0;font-size:15px;color:var(--text-2)}
+
+.chal__due{margin-top:22px;padding:18px 20px;border-radius:var(--r);background:var(--primary-deep);color:#fff;display:grid;gap:4px}
+.chal__due .eyebrow{color:#E3C68A;margin:0}
+.chal__due strong{font:700 22px/1.3 var(--serif)}
+.chal__left{font-size:15px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums}
+.chal__left::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#E3C68A;margin-right:8px;vertical-align:1px;animation:chalPulse 1.6s ease-in-out infinite}
+.chal__left.is-over::before{animation:none;background:rgba(255,255,255,.4)}
+@keyframes chalPulse{50%{opacity:.25}}
+.chal__note{margin:16px 0 0;font-size:15px;color:var(--text-2)}
+.chal__note b{color:var(--accent-deep)}
+
+.chal__gal{margin-top:clamp(56px,7vw,88px)}
+.chal__galhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+.chal__galhead .h3{margin:0;color:var(--primary-deep)}
+.chal__count{font:600 13px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-deep)}
+.chal__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.chal__tile{display:grid;gap:10px}
+.chal__tile.is-wait{min-height:84px;border:1.5px dashed rgba(39,54,74,.2);border-radius:14px;padding:14px 16px;align-content:center;gap:4px;background:rgba(255,255,255,.5)}
+.chal__team{font-size:14px;color:var(--text-2)}
+.chal__team b{color:var(--primary-deep);margin-right:8px}
+.chal__wait{font-size:13px;color:var(--text-2);opacity:.8;display:flex;align-items:center;gap:6px}
+.chal__wait::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(39,54,74,.28)}
+.vcard--s .vcard__play{width:52px;height:52px}
+.vcard--s .vcard__play svg{width:20px}
+
+@media (max-width:900px){
+  .chal{grid-template-columns:1fr}
+  .chal__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .chal__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .chal__team b{display:block;margin:0}
+  .chal__tile.is-wait{padding:12px}
+  .chal__galhead{flex-direction:column;align-items:flex-start;gap:6px}
+}
