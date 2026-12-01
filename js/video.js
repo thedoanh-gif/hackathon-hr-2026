@@ -354,7 +354,7 @@ function openVote(so) {
   const max = V?.cho_khach ? 999 : members.filter(m => m.team !== so).length; // không ai chọn được Team mình
   vote.innerHTML = `<form class="tv-voteform" data-tv-vote="${so}" novalidate>
     <p class="tv-id__t" id="tv-vote-t">★ Team ${pad(so)} ấn tượng nhất</p>
-    <p class="tv-vote__crit">Tiêu chí: Sáng tạo · Chất lượng truyền tải · Rõ ràng · Độ khó</p>
+    <p class="tv-vote__crit">Tiêu chí tham khảo: Sáng tạo · Chất lượng truyền tải · Rõ ràng · Độ khó</p>
     <label for="tv-du">Bạn đoán có bao nhiêu người chọn Team này (tính cả bạn)?</label>
     <input id="tv-du" name="du_doan" type="number" inputmode="numeric" min="1" max="${max}" step="1" placeholder="Nhập số người, từ 1 đến ${max}" autofocus>
     <p class="tv-msg">Thưởng cho người chọn đúng Team được bình chọn nhiều nhất và đoán gần số này nhất. Mỗi người chỉ gửi một lần, không đổi được.</p>
