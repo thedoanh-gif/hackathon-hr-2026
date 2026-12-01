@@ -1,9 +1,7 @@
 // Challenge #1 · Team Reveal
-// Dữ liệu: data/challenge.json (video thông báo + video các Team), data/teams.json (số Team, mảng).
+// Dữ liệu: data/challenge.json (video thông báo, hạn nộp). Lưới video các Team nằm ở video.js.
 
 const $ = (s, r = document) => r.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pad = n => String(n).padStart(2, '0');
 const MOBILE = matchMedia('(max-width: 640px)').matches;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -44,34 +42,13 @@ function countdown(deadline) {
   tick(); setInterval(tick, 60e3);
 }
 
-function renderGrid(teams, videos) {
-  const grid = $('#chal-grid'); if (!grid) return;
-  const byTeam = new Map(videos.map(v => [+v.team, v]));
-  const done = byTeam.size;
-  $('#chal-count').textContent = `${done}/${teams.length} Team đã nộp`;
-  const order = [...teams].sort((x, y) => (byTeam.has(y.so) - byTeam.has(x.so)) || x.so - y.so); // Team đã nộp lên trước
-  grid.innerHTML = order.map(t => {
-    const v = byTeam.get(t.so);
-    const label = `<span class="chal__team"><b>Team ${pad(t.so)}</b>${esc(t.mang)}</span>`;
-    if (!v) return `<div class="chal__tile is-wait">${label}<span class="chal__wait">Đang chờ video</span></div>`;
-    return `<div class="chal__tile">
-      <div class="vcard vcard--s">
-        <video playsinline preload="none" aria-label="Video Team Reveal của Team ${pad(t.so)}" data-src="${esc(v.src)}"${v.poster ? ` poster="${esc(v.poster)}"` : ''}></video>
-        <button class="vcard__play" type="button" aria-label="Phát video Team ${pad(t.so)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
-      </div>${label}</div>`;
-  }).join('');
-  grid.querySelectorAll('.vcard').forEach(c => wireVideo(c));
-}
-
 (async function () {
   const sec = $('#challenge'); if (!sec) return;
-  let ch = {}, teams = [];
+  let ch = {};
   try { ch = await load('data/challenge.json'); } catch (err) { console.warn('[challenge]', err); }
-  try { teams = (await load('data/teams.json')).doi || []; } catch {}
   const vt = ch.video_thong_bao || {};
   const v = $('#chal-video');
   if (vt.src) { v.dataset.src = vt.src; v.dataset.srcMobile = vt.src_mobile || ''; v.poster = vt.poster || ''; v.dataset.posterMobile = vt.poster_mobile || ''; }
   wireVideo(v.closest('.vcard'), { autoplay: true });
   countdown(ch.han_nop || '2026-11-29T23:59:00+07:00');
-  renderGrid(teams, ch.videos || []);
 })();

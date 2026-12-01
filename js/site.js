@@ -393,6 +393,7 @@ function selectTeam(so, { fly = false } = {}) {
     </div>
     <p class="p-h">${t.thanh_vien.length} thành viên</p>
     <ul class="members">${t.thanh_vien.map(m => `<li><b class="${cap && m.ten === cap ? 'cap' : ''}">${esc(m.ten)}</b><span>${esc(m.don_vi)}</span></li>`).join('')}</ul>
+    <div class="tv" id="p-video" data-tv="${t.so}"></div>
     ${scoreBlock(t.so)}
     <div class="p-actions"><button class="btn btn--gold" type="button" id="btn-content">Xem nội dung của Team</button></div>
     <div class="p-nav"><button type="button" data-step="-1">← Team trước</button><button type="button" data-step="1">Team sau →</button></div>`;
@@ -404,6 +405,8 @@ function selectTeam(so, { fly = false } = {}) {
   });
   $$('#quick button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.team === so)));
   const panel = $('#panel'); panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+  $('#panel-body').scrollTop = 0;
+  document.dispatchEvent(new CustomEvent('hk:team', { detail: { so } })); // video.js dựng video và phần bình chọn
   if (galaxy) galaxy.focus(so, fly);
 }
 function closePanel() {
@@ -411,6 +414,7 @@ function closePanel() {
   $$('#quick button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   state.current = null;
   if (galaxy) galaxy.release();
+  document.dispatchEvent(new CustomEvent('hk:team-close'));
 }
 
 /* ---------- trình xem nội dung (slide / tài liệu) ---------- */
@@ -588,6 +592,7 @@ async function initGalaxy() {
     };
     addEventListener('hashchange', route); route();
     $('#panel-close').onclick = closePanel;
+    document.addEventListener('hk:open-team', e => selectTeam(e.detail.so)); // mở từ lưới video: giữ nguyên vị trí trang
     addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('open') && !$('#viewer').open) closePanel(); });
     // vuốt xuống để đóng bảng trên điện thoại
     let y0 = null; const grab = $('#panel');
