@@ -132,6 +132,16 @@
 .chal__guess b{color:var(--accent-deep);font-size:15px}
 .chal__steps .chal__prize{position:relative;margin-top:8px;padding:8px 12px 8px 32px;border-radius:12px;background:var(--accent-soft);font-size:14px;font-weight:600;line-height:1.45;color:var(--accent-deep)}
 .chal__prize::before{content:'★';position:absolute;left:12px}
+.c2__crit{margin-top:clamp(40px,5vw,60px)}
+.c2__crit .h3{margin:0 0 18px;color:var(--primary-deep)}
+.c2__crit ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.c2__crit li{padding:18px;border-radius:var(--r);background:#fff;border:1px solid rgba(39,54,74,.1);border-top:4px solid var(--accent)}
+.c2__crit b{font:700 26px/1 var(--serif);color:var(--accent)}
+.c2__crit h4{margin:10px 0 6px;font:700 18px/1.35 var(--serif);color:var(--primary-deep)}
+.c2__crit p{margin:0;font-size:14.5px;line-height:1.5;color:var(--text-2)}
+@media (max-width:900px){ .c2__crit ol{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:520px){ .c2__crit ol{grid-template-columns:1fr;gap:10px} .c2__crit li{display:grid;grid-template-columns:34px 1fr;column-gap:10px;padding:14px 16px} .c2__crit b{grid-row:span 2} .c2__crit h4{margin:0 0 4px} }
+.tv-voteform .tv-vote__crit{padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13.5px;color:var(--accent-deep)}
 .tv-voteform{display:grid;gap:12px;padding:24px;border-top:6px solid var(--accent)}
 .tv-voteform p{margin:0}
 .tv-voteform .tv-id__t{font-size:22px;font-weight:700;color:var(--primary-deep)}
