@@ -373,8 +373,10 @@ const FOG = [16, 14, 11, 8, 5, 3, 2, 0]; // độ mờ theo tuần: màn sương
 const IDEA = { chua_chot: 'Đang tìm ý tưởng', da_chot: 'Đã chốt ý tưởng', dang_lam: 'Đang dựng sản phẩm', hoan_thanh: 'Sẵn sàng demo' };
 let galaxy = null;
 
+let openedAt = 0;
 function selectTeam(so, { fly = false } = {}) {
   const t = state.teams.find(x => x.so === so); if (!t) return;
+  openedAt = performance.now();
   state.current = so;
   const cap = t.doi_truong;
   const title = t.ten_nhom ? esc(t.ten_nhom) : `Team ${t.so}`;
@@ -594,6 +596,14 @@ async function initGalaxy() {
     $('#panel-close').onclick = closePanel;
     document.addEventListener('hk:open-team', e => selectTeam(e.detail.so)); // mở từ lưới video: giữ nguyên vị trí trang
     addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('open') && !$('#viewer').open) closePanel(); });
+    // bấm ra ngoài thì ẩn bảng; bỏ qua thao tác vừa mở bảng (thẻ video, danh sách, chòm sao) và hộp thoại
+    const inside = e => e.composedPath().some(n => n.matches?.('#panel, dialog'));
+    let downAt = 0, downInside = false;
+    addEventListener('pointerdown', e => { downAt = performance.now(); downInside = inside(e); }, true);
+    addEventListener('click', e => {
+      const keep = downInside || openedAt > downAt || inside(e); downInside = false;
+      if (!keep && $('#panel').classList.contains('open')) closePanel();
+    });
     // vuốt xuống để đóng bảng trên điện thoại
     let y0 = null; const grab = $('#panel');
     grab.addEventListener('touchstart', e => { if ($('#panel-body').scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });

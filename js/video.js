@@ -1,5 +1,5 @@
 // Video giới thiệu Team · Đoán chủ đề (4 đáp án) · Team ấn tượng nhất. Thêm ngày 30/11/2026.
-// Video hiện trong bảng của từng Team (dưới danh sách thành viên) và ở mục Challenge.
+// Video hiện trong bảng của từng Team (xem và đoán chủ đề ở đó); ở mục Challenge chọn Team ấn tượng trên thẻ.
 // Link video, câu hỏi, đáp án và phiếu nằm trong Google Sheet (config.json > sheet_url). Xem HUONG-DAN-VIDEO.md.
 // Trang công khai KHÔNG biết đáp án đúng cho tới khi BTC bật công bố trong Sheet.
 
@@ -168,6 +168,7 @@ function forget() {
 }
 function logout() { forget(); announce(); renderAll(); }
 function skip() { skipped = true; skipStore(true); renderAll(); }
+function askName() { skipped = false; skipStore(false); renderModal(); }
 
 /* ---------- hộp chọn tên khi mở trang ---------- */
 const otherPage = () => /^#(quan-tri|cham-diem)/.test(location.hash); // quản trị, chấm điểm: không hỏi tên
@@ -188,10 +189,9 @@ const namePrompt = () => `<div class="tv-card tv-ask"><p class="tv-msg">Chọn t
 const hello = () => mine ? `<p class="tv-who">Bạn đang tham gia với tên <b>${esc(mine.ten)}</b>${mine.team ? ` (Team ${pad(mine.team)})` : ' (khách)'}. <button type="button" class="tv-link" data-tv-logout>Không phải bạn?</button></p>` : '';
 
 /* ---------- bảng của từng Team ---------- */
-function playerHTML(so, m) {
-  const title = `Video giới thiệu Team ${pad(so)}`;
-  if (!m) return `<div class="tv-empty">Video của Team đang được cập nhật.</div>`;
-  if (m.kind === 'link') return `<a class="btn btn--gold btn--sm" href="${esc(m.open)}" target="_blank" rel="noopener">Mở video của Team ↗</a>`;
+function playerHTML(m, title, empty, linkText) {
+  if (!m) return `<div class="tv-empty">${empty}</div>`;
+  if (m.kind === 'link') return `<a class="btn btn--gold btn--sm" href="${esc(m.open)}" target="_blank" rel="noopener">${linkText} ↗</a>`;
   const body = m.kind === 'frame'
     ? `<iframe src="${esc(m.src)}" title="${title}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
     : `<video src="${esc(m.src)}" controls playsinline preload="metadata" aria-label="${title}"${m.thumb ? ` poster="${esc(m.thumb)}"` : ''}></video>`;
@@ -216,25 +216,12 @@ function topicHTML(so) {
   if (!videoOf(so)) return card('<p class="tv-msg">Câu hỏi mở khi có video của Team.</p>');
   return card(quizForm(so, q, '<p class="tv-msg">Xem xong video, theo bạn Team này làm sản phẩm gì?</p>'));
 }
-// Biểu mẫu 4 đáp án, dùng chung cho bảng của Team và mục Challenge
+// Biểu mẫu 4 đáp án trong bảng của Team
 const quizForm = (so, q, intro = '') => `<form class="tv-quiz" data-tv-guess="${so}">
     ${intro}
     ${q.lua_chon.map((o, i) => `<label class="tv-opt"><input type="radio" name="chon" value="${esc(o)}" required><span><i>${'ABCD'[i]}</i>${esc(o)}</span></label>`).join('')}
     <button class="btn btn--gold btn--sm" type="submit">Gửi đáp án</button>
     <p class="tv-msg tv-msg--err" role="alert"></p></form>`;
-
-/* ---------- mục Challenge: đoán chủ đề mọi Team ngay tại chỗ ---------- */
-function quizList(list) {
-  const done = list.filter(t => mine.doan?.[t.so]).length;
-  return `<div class="tv-all"><div class="tv-top"><p class="tv-card__h">Đoán chủ đề của các Team</p><span class="tv-count">Bạn đã đoán <b>${done}/${list.length}</b> Team</span></div>
-    <div class="tv-all__grid">${list.map(t => {
-      const g = mine.doan?.[t.so];
-      return `<article class="tv-q${g ? ' is-done' : ''}">
-        <header class="tv-q__h"><p><b>Team ${pad(t.so)}</b>${esc(t.mang)}</p><button type="button" class="tv-link" data-tv-open="${t.so}" aria-label="Xem video Team ${pad(t.so)}">▶ Xem video</button></header>
-        ${g ? `<p class="tv-msg tv-msg--ok">✓ Đã ghi nhận. Bạn chọn: <b>${esc(g)}</b></p>` : quizForm(t.so, teamQ(t.so))}
-      </article>`;
-    }).join('')}</div></div>`;
-}
 
 function likeHTML(so) {
   if (!likeOpen() || !mine || mine.team === so || !videoOf(so)) return '';
@@ -249,22 +236,25 @@ function renderPanel(force) {
   const so = +box.dataset.tv; openTeam = so;
   if (!$('.tv__player', box)) box.innerHTML = `<p class="p-h">Video giới thiệu Team</p><div class="tv__player"></div><div class="tv__act"></div>`;
   const player = $('.tv__player', box), m = videoOf(so), key = `${so}|${m?.src || m?.open || ''}`;
-  if (force || player.dataset.key !== key) { player.dataset.key = key; player.innerHTML = playerHTML(so, m); } // không dựng lại khi đang xem
+  if (force || player.dataset.key !== key) { player.dataset.key = key; player.innerHTML = playerHTML(m, `Video giới thiệu Team ${pad(so)}`, 'Video của Team đang được cập nhật.', 'Mở video của Team'); } // không dựng lại khi đang xem
   const act = status === 'loading' ? '<p class="tv-msg">Đang tải phần bình chọn…</p>'
     : !V ? ''
     : (anyOpen() && !mine ? namePrompt() : hello()) + topicHTML(so) + likeHTML(so);
   paint($('.tv__act', box), act);
 }
 
-/* ---------- mục Challenge: lưới video + tham gia ---------- */
+/* ---------- mục Challenge: lưới video, chọn Team ấn tượng ngay trên thẻ ---------- */
 function tileStatus(so) {
   if (!mine) return '';
   if (mine.team === so) return '<span class="chal__tag">Team của bạn</span>';
-  const bits = [];
-  if (mine.doan?.[so]) bits.push('<span class="chal__tag is-done">✓ Đã đoán</span>');
-  else if (topicOpen() && teamQ(so)?.lua_chon) bits.push('<span class="chal__tag is-todo">Chưa đoán</span>');
-  if (mine.an_tuong === so) bits.push('<span class="chal__tag is-like">★ Ấn tượng nhất</span>');
-  return bits.join('');
+  if (mine.doan?.[so]) return '<span class="chal__tag is-done">✓ Đã đoán</span>';
+  return topicOpen() && teamQ(so)?.lua_chon ? '<span class="chal__tag is-todo">Chưa đoán</span>' : '';
+}
+// Nút chọn ấn tượng: ẩn với Team của mình và sau khi đã chọn; chưa chọn tên thì bấm vào sẽ hỏi tên
+function likeButton(so) {
+  if (mine?.an_tuong === so) return '<span class="chal__liked">★ Ấn tượng nhất của bạn</span>';
+  if (!likeOpen() || mine?.an_tuong || (mine && mine.team === so)) return '';
+  return `<button type="button" class="chal__like" data-tv-like="${so}" aria-label="Chọn Team ${pad(so)} là ấn tượng nhất">☆ Chọn ấn tượng nhất</button>`;
 }
 function renderGrid() {
   const grid = $('#chal-grid'); if (!grid) return;
@@ -273,45 +263,53 @@ function renderGrid() {
   const html = [...teams].sort((a, b) => !!videoOf(b.so) - !!videoOf(a.so) || a.so - b.so).map(t => {
     const m = videoOf(t.so), label = `<span class="chal__team"><b>Team ${pad(t.so)}</b>${esc(t.mang)}</span>`;
     if (!m) return `<div class="chal__tile is-wait">${label}<span class="chal__wait">Đang chờ video</span></div>`;
-    return `<button type="button" class="chal__tile chal__tile--v" data-tv-open="${t.so}" aria-label="Xem video Team ${pad(t.so)}">
+    const liked = mine?.an_tuong === t.so;
+    return `<article class="chal__tile chal__tile--v${liked ? ' is-liked' : ''}">
+      <button type="button" class="chal__open" data-tv-open="${t.so}" aria-label="Xem video Team ${pad(t.so)}">
       <span class="chal__thumb">${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="chal__big">${pad(t.so)}</span>
-      <span class="chal__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
-      ${label}<span class="chal__tags">${tileStatus(t.so)}</span></button>`;
+      <span class="chal__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+      ${liked ? '<span class="chal__star" aria-hidden="true">★</span>' : ''}</span>
+      ${label}</button>
+      <div class="chal__foot">${tileStatus(t.so)}${likeButton(t.so)}</div></article>`;
   }).join('');
   if (grid.dataset.html === html) return;
   grid.dataset.html = html; grid.innerHTML = html;
   grid.querySelectorAll('img').forEach(i => i.onerror = () => i.remove());
 }
 
+// Dòng phía trên lưới video: đang tham gia với tên nào, bấm vào đâu
+function renderWho() {
+  const box = $('#chal-who'); if (!box) return;
+  if (!V || !anyOpen()) { paint(box, ''); return; }
+  const hint = [topicOpen() ? 'Bấm vào video để xem và đoán chủ đề.' : '', likeOpen() && !mine?.an_tuong ? 'Bấm ☆ dưới một video để chọn Team ấn tượng nhất.' : '', 'Không chọn được cho Team của mình.'].filter(Boolean).join(' ');
+  paint(box, `<p class="tv-msg">${hint}</p>${mine ? hello() : namePrompt()}`);
+}
+
+// Cuối khối Challenge 2: số người tham gia, và kết quả khi BTC công bố
 function renderPlay() {
   const box = $('#chal-play'); if (!box) return;
   if (!V) { box.hidden = true; return; }
   box.hidden = false;
   const published = V.cong_bo_chu_de || V.cong_bo_an_tuong;
-  if (!anyOpen() && !published) { paint(box, `<p class="tv-msg">Sắp mở: xem video, đoán chủ đề và chọn Team ấn tượng nhất.</p>`); return; }
-  const others = teams.filter(t => t.so !== mine?.team && videoOf(t.so));
-  const quizTeams = others.filter(t => teamQ(t.so)?.lua_chon);
-  const rules = [topicOpen() ? 'Bấm vào video để xem, rồi đoán chủ đề (4 đáp án).' : '', likeOpen() ? 'Chọn một Team bạn thấy ấn tượng nhất.' : '', anyOpen() ? 'Không chọn được cho Team của mình.' : ''].filter(Boolean).join(' ');
-
-  let like = '';
-  if (likeOpen() && mine) like = mine.an_tuong
-    ? `<p class="tv-liked is-me">★ Bạn đã chọn <b>Team ${pad(mine.an_tuong)}</b> là ấn tượng nhất.</p>`
-    : others.length ? `<div class="tv-pick"><p class="tv-card__h">Team bạn thấy ấn tượng nhất</p><div class="tv-pick__row">${others.map(t => `<button type="button" class="tv-chip" data-tv-like="${t.so}"><b>Team ${pad(t.so)}</b>${esc(t.mang)}</button>`).join('')}</div></div>` : '';
-
+  if (!anyOpen() && !published) { paint(box, '<p class="tv-msg">Phần đoán và bình chọn sắp mở.</p>'); return; }
   const max = Math.max(1, ...(V.an_tuong || []).map(r => r.phieu));
   const results = `${V.an_tuong ? `<div class="tv-res"><p class="tv-card__h">Phiếu Team ấn tượng nhất</p>${[...V.an_tuong].sort((a, b) => b.phieu - a.phieu || a.so - b.so).map(r => `<div class="tv-bar"><span>Team ${pad(r.so)}</span><i style="--w:${r.phieu / max * 100}%"></i><b>${r.phieu}</b></div>`).join('')}</div>` : ''}
     ${V.bxh ? `<div class="tv-res"><p class="tv-card__h">Đoán chủ đề giỏi nhất</p>${V.bxh.length ? `<ol class="tv-lead">${V.bxh.slice(0, 10).map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}</span><b>${r.dung}/${r.tong}</b></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có lượt đoán.</p>'}</div>` : ''}`;
-
-  paint(box, `
-    <div class="tv-top"><p class="tv-card__h">Xem video · Đoán chủ đề · Bình chọn</p><span class="tv-count"><b>${V.so_nguoi}</b> người đã tham gia</span></div>
-    ${rules ? `<p class="tv-msg">${rules}</p>` : ''}
-    ${anyOpen() && !mine ? namePrompt() : hello()}
-    ${like}
-    ${topicOpen() && mine && quizTeams.length ? quizList(quizTeams) : ''}
-    ${published ? `<div class="tv-results">${results}</div>` : ''}`);
+  paint(box, `<p class="tv-count"><b>${V.so_nguoi}</b> người đã tham gia</p>${published ? `<div class="tv-results">${results}</div>` : ''}`);
 }
 
-function renderAll() { renderGrid(); renderPlay(); if (openTeam) renderPanel(); renderModal(); }
+// Video của Challenge 2: điền link vào data/challenge.json > challenge2.video
+function setupC2(c) {
+  const box = $('#c2-video'), m = media(c?.video, c?.poster); if (!box) return;
+  if (m) box.innerHTML = playerHTML(m, 'Video Challenge #2', '', 'Mở video Challenge #2');
+  $('#challenge-2')?.addEventListener('toggle', e => { // thu gọn thì dừng video
+    if (e.target.open) return;
+    box.querySelector('video')?.pause();
+    const f = box.querySelector('iframe'); if (f) f.src = f.src;
+  });
+}
+
+function renderAll() { renderGrid(); renderWho(); renderPlay(); if (openTeam) renderPanel(); renderModal(); }
 
 /* ---------- gửi lựa chọn ---------- */
 async function send(body, el, msg) {
@@ -369,10 +367,10 @@ function bind() {
       requestAnimationFrame(() => { const body = $('#panel-body'), box = $('#p-video'); if (body && box) body.scrollTop = box.offsetTop - 12; });
       return;
     }
-    const l = e.target.closest('[data-tv-like]'); if (l && mine) return like(l);
+    const l = e.target.closest('[data-tv-like]'); if (l) return mine ? like(l) : askName();
     if (e.target.closest('[data-tv-logout]')) return logout();
     if (e.target.closest('[data-tv-skip]')) return skip();
-    if (e.target.closest('[data-tv-pickname]')) { skipped = false; skipStore(false); renderModal(); }
+    if (e.target.closest('[data-tv-pickname]')) askName();
   });
   document.addEventListener('hk:team', () => { renderPanel(true); if (API && Date.now() - loadedAt > 60000 && status !== 'loading') refresh(); });
   document.addEventListener('hk:team-close', () => { openTeam = 0; const p = $('#p-video .tv__player'); if (p) { p.innerHTML = ''; p.dataset.key = ''; } }); // dừng video
@@ -383,6 +381,7 @@ function bind() {
   let ch = {}, cfg = {};
   try { teams = (await load('data/teams.json')).doi || []; } catch (err) { console.warn('[video]', err); return; }
   try { ch = await load('data/challenge.json'); } catch {}
+  setupC2(ch.challenge2);
   try { cfg = await load('data/config.json'); } catch {}
   members = teams.flatMap(t => t.thanh_vien.map(m => ({ ten: m.ten, don_vi: m.don_vi, team: t.so })));
   fallback = new Map((ch.videos || []).map(v => [+v.team, v])); // dự phòng: link ghi thẳng trong data/challenge.json
