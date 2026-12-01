@@ -22,8 +22,13 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); 
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const drop = k => { try { localStorage.removeItem(k); } catch {} };
 const skipStore = v => { try { if (v === undefined) return sessionStorage.getItem(SKIP_KEY) === '1'; v ? sessionStorage.setItem(SKIP_KEY, '1') : sessionStorage.removeItem(SKIP_KEY); } catch {} return false; };
-// Chỉ ghi lại khi nội dung đổi, để dữ liệu tải ngầm không làm mất đáp án đang chọn dở
-const paint = (el, html) => { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } };
+// Chỉ ghi lại khi nội dung đổi, và giữ đáp án đang chọn dở khi phải vẽ lại (vd. vừa gửi câu của Team khác)
+const paint = (el, html) => {
+  if (el.__html === html) return;
+  const keep = [...el.querySelectorAll('[data-tv-guess] input:checked')].map(i => [i.form.dataset.tvGuess, i.value]);
+  el.__html = html; el.innerHTML = html;
+  keep.forEach(([so, v]) => el.querySelectorAll(`[data-tv-guess="${so}"] input`).forEach(i => { if (i.value === v) i.checked = true; }));
+};
 
 async function load(p) {
   const pre = window.__HK_DATA__?.[p]; if (pre) return structuredClone(pre);
@@ -209,11 +214,26 @@ function topicHTML(so) {
   const g = mine.doan?.[so];
   if (g) return card(`<p class="tv-msg tv-msg--ok">Đã ghi nhận. Bạn chọn: <b>${esc(g)}</b></p><p class="tv-msg">Đáp án sẽ được công bố sau.</p>`);
   if (!videoOf(so)) return card('<p class="tv-msg">Câu hỏi mở khi có video của Team.</p>');
-  return card(`<form class="tv-quiz" data-tv-guess="${so}">
-    <p class="tv-msg">Xem xong video, theo bạn Team này làm sản phẩm gì?</p>
+  return card(quizForm(so, q, '<p class="tv-msg">Xem xong video, theo bạn Team này làm sản phẩm gì?</p>'));
+}
+// Biểu mẫu 4 đáp án, dùng chung cho bảng của Team và mục Challenge
+const quizForm = (so, q, intro = '') => `<form class="tv-quiz" data-tv-guess="${so}">
+    ${intro}
     ${q.lua_chon.map((o, i) => `<label class="tv-opt"><input type="radio" name="chon" value="${esc(o)}" required><span><i>${'ABCD'[i]}</i>${esc(o)}</span></label>`).join('')}
     <button class="btn btn--gold btn--sm" type="submit">Gửi đáp án</button>
-    <p class="tv-msg tv-msg--err" role="alert"></p></form>`);
+    <p class="tv-msg tv-msg--err" role="alert"></p></form>`;
+
+/* ---------- mục Challenge: đoán chủ đề mọi Team ngay tại chỗ ---------- */
+function quizList(list) {
+  const done = list.filter(t => mine.doan?.[t.so]).length;
+  return `<div class="tv-all"><div class="tv-top"><p class="tv-card__h">Đoán chủ đề của các Team</p><span class="tv-count">Bạn đã đoán <b>${done}/${list.length}</b> Team</span></div>
+    <div class="tv-all__grid">${list.map(t => {
+      const g = mine.doan?.[t.so];
+      return `<article class="tv-q${g ? ' is-done' : ''}">
+        <header class="tv-q__h"><p><b>Team ${pad(t.so)}</b>${esc(t.mang)}</p><button type="button" class="tv-link" data-tv-open="${t.so}" aria-label="Xem video Team ${pad(t.so)}">▶ Xem video</button></header>
+        ${g ? `<p class="tv-msg tv-msg--ok">✓ Đã ghi nhận. Bạn chọn: <b>${esc(g)}</b></p>` : quizForm(t.so, teamQ(t.so))}
+      </article>`;
+    }).join('')}</div></div>`;
 }
 
 function likeHTML(so) {
@@ -271,8 +291,7 @@ function renderPlay() {
   if (!anyOpen() && !published) { paint(box, `<p class="tv-msg">Sắp mở: xem video, đoán chủ đề và chọn Team ấn tượng nhất.</p>`); return; }
   const others = teams.filter(t => t.so !== mine?.team && videoOf(t.so));
   const quizTeams = others.filter(t => teamQ(t.so)?.lua_chon);
-  const done = quizTeams.filter(t => mine?.doan?.[t.so]).length;
-  const rules = [topicOpen() ? 'Bấm vào video để xem rồi đoán chủ đề (4 đáp án).' : '', likeOpen() ? 'Chọn một Team bạn thấy ấn tượng nhất.' : '', anyOpen() ? 'Không chọn được cho Team của mình.' : ''].filter(Boolean).join(' ');
+  const rules = [topicOpen() ? 'Bấm vào video để xem, rồi đoán chủ đề (4 đáp án).' : '', likeOpen() ? 'Chọn một Team bạn thấy ấn tượng nhất.' : '', anyOpen() ? 'Không chọn được cho Team của mình.' : ''].filter(Boolean).join(' ');
 
   let like = '';
   if (likeOpen() && mine) like = mine.an_tuong
@@ -287,8 +306,8 @@ function renderPlay() {
     <div class="tv-top"><p class="tv-card__h">Xem video · Đoán chủ đề · Bình chọn</p><span class="tv-count"><b>${V.so_nguoi}</b> người đã tham gia</span></div>
     ${rules ? `<p class="tv-msg">${rules}</p>` : ''}
     ${anyOpen() && !mine ? namePrompt() : hello()}
-    ${topicOpen() && mine && quizTeams.length ? `<p class="tv-progress">Bạn đã đoán <b>${done}/${quizTeams.length}</b> Team.</p>` : ''}
     ${like}
+    ${topicOpen() && mine && quizTeams.length ? quizList(quizTeams) : ''}
     ${published ? `<div class="tv-results">${results}</div>` : ''}`);
 }
 
