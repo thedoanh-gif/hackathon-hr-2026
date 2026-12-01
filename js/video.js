@@ -2,7 +2,6 @@
 // Video hiện trong bảng của từng Team (dưới danh sách thành viên) và ở mục Challenge.
 // Link video, câu hỏi, đáp án và phiếu nằm trong Google Sheet (config.json > sheet_url). Xem HUONG-DAN-VIDEO.md.
 // Trang công khai KHÔNG biết đáp án đúng cho tới khi BTC bật công bố trong Sheet.
-import { tokens } from './scoring.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +11,7 @@ const ID_KEY = 'hk_nguoi_choi'; // dùng chung với phần Dự đoán: nhập 
 let teams = [], members = [], fallback = new Map(), API = '';
 let V = null;          // trạng thái từ Google Sheet; null = chưa có
 let status = 'loading'; // loading | ready | off
-let me = null, mine = null, loadedAt = 0, openTeam = 0, idError = '', typed = '', pendingChoices = null;
+let me = null, mine = null, loadedAt = 0, openTeam = 0, idError = '', picked = '', guestName = '';
 
 async function load(p) {
   const pre = window.__HK_DATA__?.[p]; if (pre) return structuredClone(pre);
@@ -72,38 +71,45 @@ async function refresh() {
 const fetchMine = who => get({ a: 'vmine', ten: who.ten, team: who.team || 0, ma: who.maV || '' });
 
 /* ---------- nhận diện người tham gia ---------- */
+// Danh sách tên chia theo Team; trong mỗi Team xếp theo tên gọi (chữ cuối) cho dễ tìm
+const givenName = ten => ten.trim().split(/\s+/).pop();
+const byName = (a, b) => givenName(a.ten).localeCompare(givenName(b.ten), 'vi') || a.ten.localeCompare(b.ten, 'vi');
+const memberKey = m => `${m.team}|${m.ten}`;
+function nameOptions() {
+  const current = picked || (me ? memberKey(me) : '');
+  const groups = teams.map(t => `<optgroup label="Team ${pad(t.so)} · ${esc(t.mang)}">${members.filter(m => m.team === t.so).sort(byName)
+    .map(m => `<option value="${esc(memberKey(m))}"${memberKey(m) === current ? ' selected' : ''}>${esc(m.ten)}${m.don_vi ? ` · ${esc(m.don_vi)}` : ''}</option>`).join('')}</optgroup>`).join('');
+  const guest = V.cho_khach ? `<optgroup label="Khác"><option value="khach"${current === 'khach' ? ' selected' : ''}>Tôi không thuộc Team nào</option></optgroup>` : '';
+  return `<option value="" disabled${current ? '' : ' selected'}>Chọn tên của bạn…</option>${groups}${guest}`;
+}
 function identForm() {
-  const ch = pendingChoices;
   return `<form class="tv-id" data-tv-id autocomplete="off">
-    <p class="tv-id__t">Nhập họ tên để tham gia</p>
-    <input name="ten" list="tv-names" required aria-label="Họ và tên" placeholder="Họ và tên của bạn" value="${esc(ch?.ten || typed || me?.ten || '')}">
-    ${ch ? `<select name="team" aria-label="Team của bạn">${ch.list.map(m => `<option value="${m.team}">Team ${pad(m.team)} · ${esc(m.don_vi || '')}</option>`).join('')}</select>` : ''}
+    <p class="tv-id__t">Bước 1: Chọn tên của bạn</p>
+    <p class="tv-msg">Chọn xong mới đến phần đoán chủ đề và bình chọn.</p>
+    <select name="who" required aria-label="Tên của bạn">${nameOptions()}</select>
+    ${V.cho_khach ? `<input name="ten" aria-label="Họ và tên của khách" placeholder="Họ và tên của bạn" value="${esc(guestName)}"${picked === 'khach' ? ' required' : ' hidden'}>` : ''}
     ${V.can_ma ? `<input name="ma" required aria-label="Mã tham gia" placeholder="Mã tham gia (BTC gửi)">` : ''}
-    <button class="btn btn--gold btn--sm" type="submit">${ch ? 'Xác nhận' : 'Bắt đầu'}</button>
+    <button class="btn btn--gold btn--sm" type="submit">Tiếp tục</button>
     <p class="tv-msg tv-msg--err" role="alert">${esc(idError)}</p>
   </form>`;
 }
 async function identify(form) {
-  const f = new FormData(form), ten = String(f.get('ten') || '').trim();
-  const ma = String(f.get('ma') || me?.maV || '').trim(), picked = +f.get('team') || 0;
-  const hits = members.filter(m => tokens(m.ten) === tokens(ten));
-  idError = ''; typed = ten;
-  if (!hits.length && !V.cho_khach) { idError = 'Không tìm thấy tên này trong danh sách thành viên các Team. Kiểm tra lại dấu và chính tả.'; return renderAll(); }
-  if (hits.length > 1 && !hits.some(h => h.team === picked)) {
-    pendingChoices = { ten: hits[0].ten, list: hits }; idError = 'Có hai người trùng tên. Hãy chọn Team của bạn.'; return renderAll();
-  }
-  const m = hits.length > 1 ? hits.find(h => h.team === picked) : hits[0];
-  const cand = { ...(me || {}), ten: m ? m.ten : ten, team: m ? m.team : 0, maV: ma };
+  const f = new FormData(form), who = String(f.get('who') || '');
+  const ma = String(f.get('ma') || me?.maV || '').trim();
+  idError = ''; picked = who; guestName = String(f.get('ten') || '').trim();
+  const m = members.find(x => memberKey(x) === who);
+  if (!m && !(who === 'khach' && guestName)) { idError = 'Hãy chọn tên của bạn trong danh sách.'; return renderAll(); }
+  const cand = { ...(me || {}), ten: m ? m.ten : guestName, team: m ? m.team : 0, maV: ma };
   const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Đang kiểm tra…';
   try { mine = await fetchMine(cand); }
   catch (e) { idError = e.message || 'Không kết nối được, thử lại nhé.'; return renderAll(); }
   // Sheet giữ tên và Team chuẩn
-  me = { ...cand, ten: mine.ten, team: mine.team, ma: cand.team === me?.team ? me?.ma || '' : '' }; pendingChoices = null;
+  me = { ...cand, ten: mine.ten, team: mine.team, ma: cand.team === me?.team ? me?.ma || '' : '' };
   try { localStorage.setItem(ID_KEY, JSON.stringify(me)); } catch {}
   renderAll();
 }
 function logout() {
-  me = null; mine = null; idError = ''; typed = ''; pendingChoices = null;
+  me = null; mine = null; idError = ''; picked = ''; guestName = '';
   try { localStorage.removeItem(ID_KEY); } catch {}
   renderAll();
 }
@@ -131,7 +137,7 @@ function topicHTML(so) {
   const card = body => `<div class="tv-card"><p class="tv-card__h">Đoán chủ đề của Team</p>${body}</div>`;
   if (!V.mo_doan_chu_de) return card('<p class="tv-msg">Phần đoán chủ đề sắp mở.</p>');
   if (!q.lua_chon) return card('<p class="tv-msg">Câu hỏi của Team này đang được chuẩn bị.</p>');
-  if (!mine) return card('<p class="tv-msg">Nhập họ tên ở bên dưới để chọn đáp án.</p>');
+  if (!mine) return ''; // chưa chọn tên thì chưa hiện câu hỏi
   if (mine.team === so) return card('<p class="tv-msg">Đây là Team của bạn nên bạn không tham gia đoán. Hãy xem video các Team khác nhé.</p>');
   const g = mine.doan?.[so];
   if (g) return card(`<p class="tv-msg tv-msg--ok">Đã ghi nhận. Bạn chọn: <b>${esc(g)}</b></p><p class="tv-msg">Đáp án sẽ được công bố sau.</p>`);
@@ -159,7 +165,7 @@ function renderPanel(force) {
   if (force || player.dataset.key !== key) { player.dataset.key = key; player.innerHTML = playerHTML(so, m); } // không dựng lại khi đang xem
   const act = status === 'loading' ? '<p class="tv-msg">Đang tải phần bình chọn…</p>'
     : !V ? ''
-    : topicHTML(so) + (anyOpen() && !mine ? identForm() : likeHTML(so) + hello());
+    : (anyOpen() && !mine ? identForm() : hello()) + topicHTML(so) + likeHTML(so);
   $('.tv__act', box).innerHTML = act;
 }
 
@@ -223,7 +229,7 @@ function renderAll() {
   // giữ nguyên ô đang gõ nếu người dùng đang nhập tên
   const typing = document.activeElement?.closest?.('[data-tv-id]');
   renderGrid();
-  if (!typing || idError || mine || pendingChoices) { renderPlay(); if (openTeam) renderPanel(); }
+  if (!typing || idError || mine) { renderPlay(); if (openTeam) renderPanel(); }
 }
 
 /* ---------- gửi lựa chọn ---------- */
@@ -255,6 +261,12 @@ function bind() {
     if (e.target.matches('[data-tv-id]')) { e.preventDefault(); identify(e.target); }
     if (e.target.matches('[data-tv-guess]')) { e.preventDefault(); guess(e.target); }
   });
+  document.addEventListener('change', e => {
+    if (!e.target.matches('[data-tv-id] select[name="who"]')) return;
+    picked = e.target.value;
+    const guest = e.target.form.querySelector('input[name="ten"]');
+    if (guest) { guest.hidden = picked !== 'khach'; guest.required = !guest.hidden; }
+  });
   document.addEventListener('click', e => {
     const open = e.target.closest('[data-tv-open]');
     if (open) {
@@ -278,7 +290,6 @@ function bind() {
   members = teams.flatMap(t => t.thanh_vien.map(m => ({ ten: m.ten, don_vi: m.don_vi, team: t.so })));
   fallback = new Map((ch.videos || []).map(v => [+v.team, v])); // dự phòng: link ghi thẳng trong data/challenge.json
   API = cfg.sheet_url || '';
-  document.body.insertAdjacentHTML('beforeend', `<datalist id="tv-names">${members.map(m => `<option value="${esc(m.ten)}">`).join('')}</datalist>`);
   try { me = JSON.parse(localStorage.getItem(ID_KEY) || 'null'); if (me && !me.ten) me = null; if (me?.choices) me = null; } catch { me = null; }
   renderAll();
   await refresh();
