@@ -114,9 +114,36 @@
           <h3 class="h3" data-ed="html:challenge.12">Video của các Team</h3>
           <span class="chal__count" id="chal-count"></span>
         </div>
+        <div class="chal__who" id="chal-who"></div>
         <div class="chal__grid" id="chal-grid"></div>
-        <div class="tv-play" id="chal-play" hidden></div>
       </div>
+      <!-- Challenge #2 (video: data/challenge.json > challenge2.video) -->
+      <details class="c2" id="challenge-2" open>
+        <summary class="c2__sum">
+          <div>
+            <p class="eyebrow eyebrow--s" data-ed="html:challenge2.1">Challenge #2</p>
+            <h3 class="c2__title" data-ed="html:challenge2.2">Đoán sản phẩm mỗi Team &amp; Bình chọn video Team ấn tượng nhất</h3>
+          </div>
+          <span class="c2__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </summary>
+        <div class="c2__body">
+          <div class="c2__video" id="c2-video"><div class="tv-empty">Video Challenge #2 sẽ được cập nhật tại đây.</div></div>
+          <div class="c2__info">
+            <ol class="chal__steps">
+              <li><b>01</b><div><h4 data-ed="html:challenge2.3">Xem video</h4><p data-ed="html:challenge2.4">Bấm vào video của từng Team ở phía trên.</p></div></li>
+              <li><b>02</b><div><h4 data-ed="html:challenge2.5">Đoán sản phẩm</h4><p data-ed="html:challenge2.6">Trong bảng Team vừa mở, chọn 1 trong 4 đáp án.</p></div></li>
+              <li><b>03</b><div><h4 data-ed="html:challenge2.7">Chọn Team ấn tượng nhất</h4><p data-ed="html:challenge2.8">Bấm ☆ dưới video bạn thấy ấn tượng nhất.</p></div></li>
+            </ol>
+            <ul class="c2__rules">
+              <li data-ed="html:challenge2.9">Không đoán và không bình chọn cho Team của mình.</li>
+              <li data-ed="html:challenge2.10">Mỗi Team đoán một lần, Team ấn tượng chọn một lần. Gửi rồi không đổi được.</li>
+              <li data-ed="html:challenge2.11">Người đoán giỏi xếp theo số câu đúng; bằng nhau thì cùng hạng, ai gửi xong sớm hơn đứng trên.</li>
+              <li data-ed="html:challenge2.12">Đáp án công bố sau khi các Team trình bày.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="c2__live" id="chal-play" hidden></div>
+      </details>
     </div>
   </section>
 
