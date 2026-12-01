@@ -6,12 +6,24 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
-const ID_KEY = 'hk_nguoi_choi'; // dùng chung với phần Dự đoán: nhập tên một lần
+const ID_KEY = 'hk_nguoi_choi';      // dùng chung với phần Dự đoán: chọn tên một lần
+const CHOICE_KEY = 'hk_video_phieu';  // lựa chọn đã gửi, để lần mở sau hiện đúng ngay
+const OPEN_KEY = 'hk_binh_chon_mo';   // lần trước phần bình chọn có mở không
+const SKIP_KEY = 'hk_chi_xem';        // đã chọn "chỉ xem" trong lần truy cập này
 
 let teams = [], members = [], fallback = new Map(), API = '';
 let V = null;          // trạng thái từ Google Sheet; null = chưa có
 let status = 'loading'; // loading | ready | off
-let me = null, mine = null, loadedAt = 0, openTeam = 0, idError = '', picked = '', guestName = '';
+let me = null, mine = null, loadedAt = 0, openTeam = 0;
+let idError = '', picked = '', guestName = '', typedCode = '', checking = false, skipped = false;
+let sent = { doan: {}, an_tuong: 0 }, syncing = '', modal = null;
+
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const drop = k => { try { localStorage.removeItem(k); } catch {} };
+const skipStore = v => { try { if (v === undefined) return sessionStorage.getItem(SKIP_KEY) === '1'; v ? sessionStorage.setItem(SKIP_KEY, '1') : sessionStorage.removeItem(SKIP_KEY); } catch {} return false; };
+// Chỉ ghi lại khi nội dung đổi, để dữ liệu tải ngầm không làm mất đáp án đang chọn dở
+const paint = (el, html) => { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } };
 
 async function load(p) {
   const pre = window.__HK_DATA__?.[p]; if (pre) return structuredClone(pre);
@@ -22,7 +34,7 @@ async function load(p) {
 async function get(params = {}) {
   const q = new URLSearchParams(params).toString();
   const r = await fetch(API + (q ? (API.includes('?') ? '&' : '?') + q : ''), { redirect: 'follow' });
-  const j = await r.json(); if (!j.ok) throw new Error(j.loi || 'Lỗi máy chủ'); return j;
+  const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.loi || 'Lỗi máy chủ'), { server: true }); return j;
 }
 async function post(body) {
   // text/plain để trình duyệt không gửi preflight (Apps Script không trả lời OPTIONS)
@@ -61,12 +73,14 @@ const anyOpen = () => topicOpen() || likeOpen();
 
 async function refresh() {
   if (!API) { status = 'off'; renderAll(); return; }
+  const again = loadedAt > 0; // lần đầu, lựa chọn cũ đã được tải song song
   try {
     const s = await get();
     V = s.video || null; status = V ? 'ready' : 'off'; loadedAt = Date.now();
+    write(OPEN_KEY, anyOpen());
   } catch { if (!V) status = 'off'; }
-  if (V && me && !mine) await fetchMine(me).then(r => { mine = r; }).catch(() => {});
   renderAll();
+  if (again) await sync();
 }
 const fetchMine = who => get({ a: 'vmine', ten: who.ten, team: who.team || 0, ma: who.maV || '' });
 
@@ -76,43 +90,96 @@ const givenName = ten => ten.trim().split(/\s+/).pop();
 const byName = (a, b) => givenName(a.ten).localeCompare(givenName(b.ten), 'vi') || a.ten.localeCompare(b.ten, 'vi');
 const memberKey = m => `${m.team}|${m.ten}`;
 function nameOptions() {
-  const current = picked || (me ? memberKey(me) : '');
+  const current = picked;
   const groups = teams.map(t => `<optgroup label="Team ${pad(t.so)} · ${esc(t.mang)}">${members.filter(m => m.team === t.so).sort(byName)
     .map(m => `<option value="${esc(memberKey(m))}"${memberKey(m) === current ? ' selected' : ''}>${esc(m.ten)}${m.don_vi ? ` · ${esc(m.don_vi)}` : ''}</option>`).join('')}</optgroup>`).join('');
-  const guest = V.cho_khach ? `<optgroup label="Khác"><option value="khach"${current === 'khach' ? ' selected' : ''}>Tôi không thuộc Team nào</option></optgroup>` : '';
+  const guest = V?.cho_khach ? `<optgroup label="Khác"><option value="khach"${current === 'khach' ? ' selected' : ''}>Tôi không thuộc Team nào</option></optgroup>` : '';
   return `<option value="" disabled${current ? '' : ' selected'}>Chọn tên của bạn…</option>${groups}${guest}`;
 }
 function identForm() {
   return `<form class="tv-id" data-tv-id autocomplete="off">
-    <p class="tv-id__t">Bước 1: Chọn tên của bạn</p>
-    <p class="tv-msg">Chọn xong mới đến phần đoán chủ đề và bình chọn.</p>
+    <p class="tv-id__t" id="tv-modal-t">Bạn là ai?</p>
+    <p class="tv-msg">Chọn tên của bạn để đoán chủ đề và bình chọn Team. Tên được lưu trên máy này.</p>
     <select name="who" required aria-label="Tên của bạn">${nameOptions()}</select>
-    ${V.cho_khach ? `<input name="ten" aria-label="Họ và tên của khách" placeholder="Họ và tên của bạn" value="${esc(guestName)}"${picked === 'khach' ? ' required' : ' hidden'}>` : ''}
-    ${V.can_ma ? `<input name="ma" required aria-label="Mã tham gia" placeholder="Mã tham gia (BTC gửi)">` : ''}
-    <button class="btn btn--gold btn--sm" type="submit">Tiếp tục</button>
+    ${V?.cho_khach ? `<input name="ten" aria-label="Họ và tên của khách" placeholder="Họ và tên của bạn" value="${esc(guestName)}"${picked === 'khach' ? ' required' : ' hidden'}>` : ''}
+    ${V?.can_ma ? `<input name="ma" required aria-label="Mã tham gia" placeholder="Mã tham gia (BTC gửi)" value="${esc(typedCode)}">` : ''}
+    <button class="btn btn--gold" type="submit"${checking ? ' disabled' : ''}>${checking ? 'Đang kiểm tra…' : 'Xác nhận'}</button>
     <p class="tv-msg tv-msg--err" role="alert">${esc(idError)}</p>
+    <button type="button" class="tv-link tv-id__skip" data-tv-skip>Tôi chỉ xem, không bình chọn</button>
   </form>`;
 }
+const norm = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+const personKey = p => `${p.team || 0}|${norm(p.ten)}`;
+const announce = () => document.dispatchEvent(new CustomEvent('hk:identity', { detail: { from: 'video' } }));
+function use(person) {
+  me = person; write(ID_KEY, me); sent = { doan: {}, an_tuong: 0 };
+  const saved = read(CHOICE_KEY), old = saved?.k === personKey(me) ? saved : null;
+  mine = { ten: me.ten, team: me.team, doan: old?.doan || {}, an_tuong: old?.an_tuong || 0 };
+}
+const keepChoices = () => { if (mine) write(CHOICE_KEY, { k: personKey(mine), doan: mine.doan, an_tuong: mine.an_tuong }); };
+function accept(r) { // câu trả lời của Sheet là chuẩn, cộng thêm lựa chọn vừa gửi trong lúc chờ
+  mine = { ...r, doan: { ...r.doan, ...sent.doan }, an_tuong: r.an_tuong || sent.an_tuong };
+  me = { ...me, ten: r.ten, team: r.team }; write(ID_KEY, me); keepChoices();
+}
+// Tên đã lưu trên máy (chọn ở đây hoặc nhập ở phần Dự đoán): vào thẳng, không hỏi lại
+function restore() {
+  const s = read(ID_KEY); if (!s?.ten || s.choices) return;
+  const hits = members.filter(m => norm(m.ten) === norm(s.ten));
+  const m = hits.find(h => h.team === s.team) || (hits.length === 1 ? hits[0] : null);
+  if (!m && hits.length) return; // trùng tên mà chưa rõ Team: chọn lại
+  use({ ...s, ten: m ? m.ten : s.ten, team: m ? m.team : 0 });
+}
+// Tải lựa chọn đã gửi, chạy ngầm để không phải chờ
+async function sync() {
+  if (!me || !API) return;
+  const key = personKey(me); if (syncing === key) return; syncing = key;
+  try {
+    const r = await fetchMine(me);
+    if (me && personKey(me) === key) { accept(r); renderAll(); }
+  } catch (e) {
+    if (e.server && me && personKey(me) === key) { forget(); idError = e.message; announce(); renderAll(); }
+  } finally { if (syncing === key) syncing = ''; }
+}
 async function identify(form) {
+  if (checking) return;
   const f = new FormData(form), who = String(f.get('who') || '');
-  const ma = String(f.get('ma') || me?.maV || '').trim();
-  idError = ''; picked = who; guestName = String(f.get('ten') || '').trim();
+  picked = who; guestName = String(f.get('ten') || '').trim(); typedCode = String(f.get('ma') || '').trim();
   const m = members.find(x => memberKey(x) === who);
   if (!m && !(who === 'khach' && guestName)) { idError = 'Hãy chọn tên của bạn trong danh sách.'; return renderAll(); }
-  const cand = { ...(me || {}), ten: m ? m.ten : guestName, team: m ? m.team : 0, maV: ma };
-  const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Đang kiểm tra…';
-  try { mine = await fetchMine(cand); }
-  catch (e) { idError = e.message || 'Không kết nối được, thử lại nhé.'; return renderAll(); }
-  // Sheet giữ tên và Team chuẩn
-  me = { ...cand, ten: mine.ten, team: mine.team, ma: cand.team === me?.team ? me?.ma || '' : '' };
-  try { localStorage.setItem(ID_KEY, JSON.stringify(me)); } catch {}
-  renderAll();
+  const person = { ten: m ? m.ten : guestName, team: m ? m.team : 0, maV: typedCode, ma: '' };
+  idError = '';
+  if (V?.can_ma) { // có mã tham gia: kiểm tra mã xong mới cho vào
+    checking = true; renderAll();
+    try { const r = await fetchMine(person); use(person); accept(r); announce(); }
+    catch (e) { idError = e.server ? e.message : 'Không kết nối được, thử lại nhé.'; }
+    checking = false; return renderAll();
+  }
+  use(person); announce(); renderAll(); sync();
 }
-function logout() {
-  me = null; mine = null; idError = ''; picked = ''; guestName = '';
-  try { localStorage.removeItem(ID_KEY); } catch {}
-  renderAll();
+function forget() {
+  me = null; mine = null; idError = ''; picked = ''; guestName = ''; typedCode = ''; skipped = false;
+  sent = { doan: {}, an_tuong: 0 }; drop(ID_KEY); drop(CHOICE_KEY); skipStore(false);
+  if (modal) modal.dataset.key = '';
 }
+function logout() { forget(); announce(); renderAll(); }
+function skip() { skipped = true; skipStore(true); renderAll(); }
+
+/* ---------- hộp chọn tên khi mở trang ---------- */
+const otherPage = () => /^#(quan-tri|cham-diem)/.test(location.hash); // quản trị, chấm điểm: không hỏi tên
+const needName = () => !!API && !mine && !skipped && !otherPage() && (V ? anyOpen() : status !== 'off' && read(OPEN_KEY) !== false);
+function renderModal() {
+  if (!members.length) return;
+  if (!needName()) { if (modal?.open) modal.close(); return; }
+  if (!modal) {
+    document.body.insertAdjacentHTML('beforeend', '<dialog class="tv-modal" aria-labelledby="tv-modal-t"></dialog>');
+    modal = $('dialog.tv-modal'); modal.addEventListener('cancel', e => { e.preventDefault(); skip(); });
+    modal.addEventListener('close', () => { if (!modal.open && needName()) skip(); }); // bấm Esc hai lần
+  }
+  const key = JSON.stringify([!!V?.can_ma, !!V?.cho_khach, idError, checking]);
+  if (modal.dataset.key !== key) { modal.dataset.key = key; modal.innerHTML = identForm(); }
+  if (!modal.open) modal.showModal();
+}
+const namePrompt = () => `<div class="tv-card tv-ask"><p class="tv-msg">Chọn tên của bạn để đoán chủ đề và bình chọn.</p><button type="button" class="btn btn--gold btn--sm" data-tv-pickname>Chọn tên</button></div>`;
 const hello = () => mine ? `<p class="tv-who">Bạn đang tham gia với tên <b>${esc(mine.ten)}</b>${mine.team ? ` (Team ${pad(mine.team)})` : ' (khách)'}. <button type="button" class="tv-link" data-tv-logout>Không phải bạn?</button></p>` : '';
 
 /* ---------- bảng của từng Team ---------- */
@@ -165,8 +232,8 @@ function renderPanel(force) {
   if (force || player.dataset.key !== key) { player.dataset.key = key; player.innerHTML = playerHTML(so, m); } // không dựng lại khi đang xem
   const act = status === 'loading' ? '<p class="tv-msg">Đang tải phần bình chọn…</p>'
     : !V ? ''
-    : (anyOpen() && !mine ? identForm() : hello()) + topicHTML(so) + likeHTML(so);
-  $('.tv__act', box).innerHTML = act;
+    : (anyOpen() && !mine ? namePrompt() : hello()) + topicHTML(so) + likeHTML(so);
+  paint($('.tv__act', box), act);
 }
 
 /* ---------- mục Challenge: lưới video + tham gia ---------- */
@@ -201,7 +268,7 @@ function renderPlay() {
   if (!V) { box.hidden = true; return; }
   box.hidden = false;
   const published = V.cong_bo_chu_de || V.cong_bo_an_tuong;
-  if (!anyOpen() && !published) { box.innerHTML = `<p class="tv-msg">Sắp mở: xem video, đoán chủ đề và chọn Team ấn tượng nhất.</p>`; return; }
+  if (!anyOpen() && !published) { paint(box, `<p class="tv-msg">Sắp mở: xem video, đoán chủ đề và chọn Team ấn tượng nhất.</p>`); return; }
   const others = teams.filter(t => t.so !== mine?.team && videoOf(t.so));
   const quizTeams = others.filter(t => teamQ(t.so)?.lua_chon);
   const done = quizTeams.filter(t => mine?.doan?.[t.so]).length;
@@ -216,21 +283,16 @@ function renderPlay() {
   const results = `${V.an_tuong ? `<div class="tv-res"><p class="tv-card__h">Phiếu Team ấn tượng nhất</p>${[...V.an_tuong].sort((a, b) => b.phieu - a.phieu || a.so - b.so).map(r => `<div class="tv-bar"><span>Team ${pad(r.so)}</span><i style="--w:${r.phieu / max * 100}%"></i><b>${r.phieu}</b></div>`).join('')}</div>` : ''}
     ${V.bxh ? `<div class="tv-res"><p class="tv-card__h">Đoán chủ đề giỏi nhất</p>${V.bxh.length ? `<ol class="tv-lead">${V.bxh.slice(0, 10).map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}</span><b>${r.dung}/${r.tong}</b></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có lượt đoán.</p>'}</div>` : ''}`;
 
-  box.innerHTML = `
+  paint(box, `
     <div class="tv-top"><p class="tv-card__h">Xem video · Đoán chủ đề · Bình chọn</p><span class="tv-count"><b>${V.so_nguoi}</b> người đã tham gia</span></div>
     ${rules ? `<p class="tv-msg">${rules}</p>` : ''}
-    ${anyOpen() && !mine ? identForm() : hello()}
+    ${anyOpen() && !mine ? namePrompt() : hello()}
     ${topicOpen() && mine && quizTeams.length ? `<p class="tv-progress">Bạn đã đoán <b>${done}/${quizTeams.length}</b> Team.</p>` : ''}
     ${like}
-    ${published ? `<div class="tv-results">${results}</div>` : ''}`;
+    ${published ? `<div class="tv-results">${results}</div>` : ''}`);
 }
 
-function renderAll() {
-  // giữ nguyên ô đang gõ nếu người dùng đang nhập tên
-  const typing = document.activeElement?.closest?.('[data-tv-id]');
-  renderGrid();
-  if (!typing || idError || mine) { renderPlay(); if (openTeam) renderPanel(); }
-}
+function renderAll() { renderGrid(); renderPlay(); if (openTeam) renderPanel(); renderModal(); }
 
 /* ---------- gửi lựa chọn ---------- */
 async function send(body, el, msg) {
@@ -243,16 +305,18 @@ async function guess(form) {
   const so = +form.dataset.tvGuess, chon = new FormData(form).get('chon');
   if (!chon || !confirm(`Gửi đáp án cho Team ${pad(so)}?\n\n${chon}\n\nMỗi Team chỉ trả lời một lần.`)) return;
   const r = await send({ a: 'doan_chu_de', team_doan: so, chon }, form.querySelector('button'), t => { form.querySelector('.tv-msg--err').textContent = t; });
-  if (!r) return;
-  mine = { ...mine, doan: { ...mine.doan, [so]: r.da_chon || chon } };
+  if (!r || !mine) return;
+  sent.doan[so] = r.da_chon || chon;
+  mine = { ...mine, doan: { ...mine.doan, [so]: sent.doan[so] } }; keepChoices();
   renderAll(); refresh();
 }
 async function like(btn) {
   const so = +btn.dataset.tvLike;
   if (!confirm(`Chọn Team ${pad(so)} là Team ấn tượng nhất?\n\nMỗi người chỉ chọn một lần.`)) return;
   const r = await send({ a: 'an_tuong', team_chon: so }, btn, t => alert(t));
-  if (!r) return;
-  mine = { ...mine, an_tuong: r.da_chon || so };
+  if (!r || !mine) return;
+  sent.an_tuong = r.da_chon || so;
+  mine = { ...mine, an_tuong: sent.an_tuong }; keepChoices();
   renderAll(); refresh();
 }
 
@@ -267,6 +331,18 @@ function bind() {
     const guest = e.target.form.querySelector('input[name="ten"]');
     if (guest) { guest.hidden = picked !== 'khach'; guest.required = !guest.hidden; }
   });
+  document.addEventListener('input', e => {
+    if (!e.target.closest?.('[data-tv-id]')) return;
+    if (e.target.name === 'ten') guestName = e.target.value;
+    if (e.target.name === 'ma') typedCode = e.target.value;
+  });
+  addEventListener('hashchange', renderModal);
+  // Phần Dự đoán nhập hoặc đổi tên thì phần video theo luôn
+  document.addEventListener('hk:identity', e => {
+    if (e.detail?.from === 'video' || !members.length) return;
+    if (!read(ID_KEY)) { forget(); } else { restore(); sync(); }
+    renderAll();
+  });
   document.addEventListener('click', e => {
     const open = e.target.closest('[data-tv-open]');
     if (open) {
@@ -275,7 +351,9 @@ function bind() {
       return;
     }
     const l = e.target.closest('[data-tv-like]'); if (l && mine) return like(l);
-    if (e.target.closest('[data-tv-logout]')) logout();
+    if (e.target.closest('[data-tv-logout]')) return logout();
+    if (e.target.closest('[data-tv-skip]')) return skip();
+    if (e.target.closest('[data-tv-pickname]')) { skipped = false; skipStore(false); renderModal(); }
   });
   document.addEventListener('hk:team', () => { renderPanel(true); if (API && Date.now() - loadedAt > 60000 && status !== 'loading') refresh(); });
   document.addEventListener('hk:team-close', () => { openTeam = 0; const p = $('#p-video .tv__player'); if (p) { p.innerHTML = ''; p.dataset.key = ''; } }); // dừng video
@@ -290,7 +368,9 @@ function bind() {
   members = teams.flatMap(t => t.thanh_vien.map(m => ({ ten: m.ten, don_vi: m.don_vi, team: t.so })));
   fallback = new Map((ch.videos || []).map(v => [+v.team, v])); // dự phòng: link ghi thẳng trong data/challenge.json
   API = cfg.sheet_url || '';
-  try { me = JSON.parse(localStorage.getItem(ID_KEY) || 'null'); if (me && !me.ten) me = null; if (me?.choices) me = null; } catch { me = null; }
-  renderAll();
+  skipped = skipStore();
+  restore();
+  renderAll(); // hộp chọn tên hiện ngay, không chờ máy chủ
+  sync();
   await refresh();
 })();

@@ -27,6 +27,13 @@ export async function initSheet(ctx, config) {
   const sec = C.$('#du-doan'); if (sec) sec.hidden = false;
   const nav = C.$('.nav__links a[href="#du-doan"]'); if (nav) nav.hidden = false;
   bindJudge();
+  // Tên chọn ở hộp đầu trang (video.js) áp dụng luôn cho phần Dự đoán và Bình chọn
+  document.addEventListener('hk:identity', e => {
+    if (e.detail?.from === 'pickem') return;
+    try { me = JSON.parse(localStorage.getItem(ID_KEY) || 'null'); } catch { me = null; }
+    mine = null; draft = null;
+    if (S) { rerender(); refresh(); }
+  });
   await refresh(true);
   setInterval(() => { if (!document.hidden && !busy()) refresh(); }, 30000);
 }
@@ -69,11 +76,12 @@ async function onIdentify(form, msgEl) {
   try { mine = await get({ a: 'mine', ten: cand.ten, team: cand.team, ma: cand.ma }); }
   catch (e) { msgEl.textContent = e.message; msgEl.className = 'vote__status vote__status--err'; return; }
   me = cand; draft = null; try { localStorage.setItem(ID_KEY, JSON.stringify(me)); } catch {}
-  rerender();
+  rerender(); announce();
 }
+const announce = () => document.dispatchEvent(new CustomEvent('hk:identity', { detail: { from: 'pickem' } }));
 function rerender() { renderPick(); renderVote(); }
 function logoutLink() { return me?.team ? ` <button type="button" class="pk-link" data-logout>Không phải bạn?</button>` : ''; }
-function onLogout() { me = null; mine = null; draft = null; try { localStorage.removeItem(ID_KEY); } catch {} rerender(); }
+function onLogout() { me = null; mine = null; draft = null; try { localStorage.removeItem(ID_KEY); } catch {} rerender(); announce(); }
 
 /* ---------- Dự đoán ---------- */
 let draft = null;
