@@ -285,28 +285,23 @@ function renderWho() {
   paint(box, `<p class="tv-msg">${hint}</p>${mine ? hello() : namePrompt()}`);
 }
 
-// Cuối khối Challenge 2: số người tham gia, và kết quả khi BTC công bố
+// Challenge 2: dòng số người tham gia; bảng kết quả dưới lưới video khi BTC công bố
 function renderPlay() {
-  const box = $('#chal-play'); if (!box) return;
-  if (!V) { box.hidden = true; return; }
-  box.hidden = false;
-  const published = V.cong_bo_chu_de || V.cong_bo_an_tuong;
-  if (!anyOpen() && !published) { paint(box, '<p class="tv-msg">Phần đoán và bình chọn sắp mở.</p>'); return; }
+  const count = $('#c2-count'), box = $('#chal-play');
+  const published = !!V && (V.cong_bo_chu_de || V.cong_bo_an_tuong);
+  if (count) count.textContent = !V ? '' : anyOpen() ? `${V.so_nguoi} người đã tham gia` : published ? 'Đã đóng, xem kết quả bên dưới' : 'Phần đoán và bình chọn sắp mở';
+  if (!box) return;
+  box.hidden = !published; if (!published) return;
   const max = Math.max(1, ...(V.an_tuong || []).map(r => r.phieu));
   const results = `${V.an_tuong ? `<div class="tv-res"><p class="tv-card__h">Phiếu Team ấn tượng nhất</p>${[...V.an_tuong].sort((a, b) => b.phieu - a.phieu || a.so - b.so).map(r => `<div class="tv-bar"><span>Team ${pad(r.so)}</span><i style="--w:${r.phieu / max * 100}%"></i><b>${r.phieu}</b></div>`).join('')}</div>` : ''}
     ${V.bxh ? `<div class="tv-res"><p class="tv-card__h">Đoán chủ đề giỏi nhất</p>${V.bxh.length ? `<ol class="tv-lead">${V.bxh.slice(0, 10).map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}</span><b>${r.dung}/${r.tong}</b></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có lượt đoán.</p>'}</div>` : ''}`;
-  paint(box, `<p class="tv-count"><b>${V.so_nguoi}</b> người đã tham gia</p>${published ? `<div class="tv-results">${results}</div>` : ''}`);
+  paint(box, `<div class="tv-results">${results}</div>`);
 }
 
 // Video của Challenge 2: điền link vào data/challenge.json > challenge2.video
 function setupC2(c) {
-  const box = $('#c2-video'), m = media(c?.video, c?.poster); if (!box) return;
-  if (m) box.innerHTML = playerHTML(m, 'Video Challenge #2', '', 'Mở video Challenge #2');
-  $('#challenge-2')?.addEventListener('toggle', e => { // thu gọn thì dừng video
-    if (e.target.open) return;
-    box.querySelector('video')?.pause();
-    const f = box.querySelector('iframe'); if (f) f.src = f.src;
-  });
+  const box = $('#c2-video'), m = media(c?.video, c?.poster);
+  if (box && m) box.innerHTML = playerHTML(m, 'Video Challenge #2', '', 'Mở video Challenge #2');
 }
 
 function renderAll() { renderGrid(); renderWho(); renderPlay(); if (openTeam) renderPanel(); renderModal(); }
