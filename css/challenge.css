@@ -97,6 +97,13 @@
 .tv-id optgroup{font-weight:700;color:var(--primary-deep)}
 .tv-id option{font-weight:400;color:var(--text)}
 .tv-id input[hidden]{display:none}
+.tv-modal{border:0;padding:0;border-radius:20px;width:min(440px,calc(100% - 32px));max-height:calc(100svh - 32px);background:#fff;color:var(--text);box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+.tv-modal::backdrop{background:rgba(10,18,30,.72);backdrop-filter:blur(4px)}
+.tv-modal .tv-id{margin:0;border:0;border-top:6px solid var(--accent);border-radius:0;padding:24px;gap:12px}
+.tv-modal .tv-id__t{font-size:22px}
+.tv-modal .tv-id .btn,.tv-modal select,.tv-modal input{flex:1 0 100%;justify-content:center}
+.tv-modal .tv-id__skip{flex:1 0 100%;text-align:center}
+.tv-ask .btn{margin-top:10px}
 .tv-who{margin:12px 0 0;font-size:13.5px;color:var(--text-2)}
 
 .tv-play{margin-top:28px;padding:22px;border-radius:var(--r);background:#fff;border:1px solid rgba(39,54,74,.1)}
