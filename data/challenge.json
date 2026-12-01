@@ -10,6 +10,11 @@
     "poster": "media/challenge1-poster.webp",
     "poster_mobile": "media/challenge1-poster-m.webp"
   },
+  "challenge2": {
+    "_ghi_chu": "Video giới thiệu Challenge #2: dán link YouTube (hoặc đường dẫn file .mp4) vào 'video'. Để trống thì trang hiện ô chờ.",
+    "video": "",
+    "poster": ""
+  },
   "videos": [],
   "_mau_video": { "team": 1, "src": "media/challenge/team01.mp4", "poster": "media/challenge/team01.webp", "ngay": "2026-11-25" }
 }
