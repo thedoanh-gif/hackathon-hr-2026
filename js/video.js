@@ -16,7 +16,7 @@ let V = null;          // trạng thái từ Google Sheet; null = chưa có
 let status = 'loading'; // loading | ready | off
 let me = null, mine = null, loadedAt = 0, openTeam = 0;
 let idError = '', picked = '', guestName = '', typedCode = '', checking = false, skipped = false;
-let sent = { doan: {}, an_tuong: 0 }, syncing = '', modal = null;
+let sent = { doan: {}, an_tuong: 0, du_doan: 0 }, syncing = '', modal = null, vote = null;
 
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -72,8 +72,8 @@ function videoOf(so) {
 }
 
 /* ---------- trạng thái ---------- */
-const topicOpen = () => !!V && V.mo_doan_chu_de && !V.cong_bo_chu_de;
-const likeOpen = () => !!V && V.mo_an_tuong && !V.cong_bo_an_tuong;
+const topicOpen = () => !!V && V.mo_doan_chu_de && !V.cong_bo_chu_de && !V.het_han;
+const likeOpen = () => !!V && V.mo_an_tuong && !V.cong_bo_an_tuong && !V.het_han;
 const anyOpen = () => topicOpen() || likeOpen();
 
 async function refresh() {
@@ -117,13 +117,13 @@ const norm = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').t
 const personKey = p => `${p.team || 0}|${norm(p.ten)}`;
 const announce = () => document.dispatchEvent(new CustomEvent('hk:identity', { detail: { from: 'video' } }));
 function use(person) {
-  me = person; write(ID_KEY, me); sent = { doan: {}, an_tuong: 0 };
+  me = person; write(ID_KEY, me); sent = { doan: {}, an_tuong: 0, du_doan: 0 };
   const saved = read(CHOICE_KEY), old = saved?.k === personKey(me) ? saved : null;
-  mine = { ten: me.ten, team: me.team, doan: old?.doan || {}, an_tuong: old?.an_tuong || 0 };
+  mine = { ten: me.ten, team: me.team, doan: old?.doan || {}, an_tuong: old?.an_tuong || 0, du_doan: old?.du_doan || 0 };
 }
-const keepChoices = () => { if (mine) write(CHOICE_KEY, { k: personKey(mine), doan: mine.doan, an_tuong: mine.an_tuong }); };
+const keepChoices = () => { if (mine) write(CHOICE_KEY, { k: personKey(mine), doan: mine.doan, an_tuong: mine.an_tuong, du_doan: mine.du_doan }); };
 function accept(r) { // câu trả lời của Sheet là chuẩn, cộng thêm lựa chọn vừa gửi trong lúc chờ
-  mine = { ...r, doan: { ...r.doan, ...sent.doan }, an_tuong: r.an_tuong || sent.an_tuong };
+  mine = { ...r, doan: { ...r.doan, ...sent.doan }, an_tuong: r.an_tuong || sent.an_tuong, du_doan: (r.an_tuong ? r.du_doan : sent.du_doan) || 0 };
   me = { ...me, ten: r.ten, team: r.team }; write(ID_KEY, me); keepChoices();
 }
 // Tên đã lưu trên máy (chọn ở đây hoặc nhập ở phần Dự đoán): vào thẳng, không hỏi lại
@@ -163,7 +163,7 @@ async function identify(form) {
 }
 function forget() {
   me = null; mine = null; idError = ''; picked = ''; guestName = ''; typedCode = ''; skipped = false;
-  sent = { doan: {}, an_tuong: 0 }; drop(ID_KEY); drop(CHOICE_KEY); skipStore(false);
+  sent = { doan: {}, an_tuong: 0, du_doan: 0 }; drop(ID_KEY); drop(CHOICE_KEY); skipStore(false);
   if (modal) modal.dataset.key = '';
 }
 function logout() { forget(); announce(); renderAll(); }
@@ -177,13 +177,17 @@ function renderModal() {
   if (!members.length) return;
   if (!needName()) { if (modal?.open) modal.close(); return; }
   if (!modal) {
-    document.body.insertAdjacentHTML('beforeend', '<dialog class="tv-modal" aria-labelledby="tv-modal-t"></dialog>');
-    modal = $('dialog.tv-modal'); modal.addEventListener('cancel', e => { e.preventDefault(); skip(); });
+    modal = newDialog('tv-modal', 'tv-modal-t');
+    modal.addEventListener('cancel', e => { e.preventDefault(); skip(); });
     modal.addEventListener('close', () => { if (!modal.open && needName()) skip(); }); // bấm Esc hai lần
   }
   const key = JSON.stringify([!!V?.can_ma, !!V?.cho_khach, idError, checking]);
   if (modal.dataset.key !== key) { modal.dataset.key = key; modal.innerHTML = identForm(); }
   if (!modal.open) modal.showModal();
+}
+function newDialog(cls, label) {
+  const d = document.createElement('dialog'); d.className = cls; d.setAttribute('aria-labelledby', label);
+  document.body.append(d); return d;
 }
 const namePrompt = () => `<div class="tv-card tv-ask"><p class="tv-msg">Chọn tên của bạn để đoán chủ đề và bình chọn.</p><button type="button" class="btn btn--gold btn--sm" data-tv-pickname>Chọn tên</button></div>`;
 const hello = () => mine ? `<p class="tv-who">Bạn đang tham gia với tên <b>${esc(mine.ten)}</b>${mine.team ? ` (Team ${pad(mine.team)})` : ' (khách)'}. <button type="button" class="tv-link" data-tv-logout>Không phải bạn?</button></p>` : '';
@@ -207,6 +211,7 @@ function topicHTML(so) {
       ${g ? `<p class="tv-msg ${g === q.dap_an ? 'tv-msg--ok' : ''}">${g === q.dap_an ? 'Bạn đã đoán đúng.' : `Bạn đã chọn: ${esc(g)}`}</p>` : ''}</div>`;
   }
   const card = body => `<div class="tv-card"><p class="tv-card__h">Đoán chủ đề của Team</p>${body}</div>`;
+  if (V.het_han) { const g = mine?.doan?.[so]; return card(g ? `<p class="tv-msg tv-msg--ok">Đã ghi nhận. Bạn chọn: <b>${esc(g)}</b></p><p class="tv-msg">Đã hết hạn. Đáp án sẽ được công bố sau.</p>` : '<p class="tv-msg">Đã hết hạn bình chọn.</p>'); }
   if (!V.mo_doan_chu_de) return card('<p class="tv-msg">Phần đoán chủ đề sắp mở.</p>');
   if (!q.lua_chon) return card('<p class="tv-msg">Câu hỏi của Team này đang được chuẩn bị.</p>');
   if (!mine) return ''; // chưa chọn tên thì chưa hiện câu hỏi
@@ -224,11 +229,11 @@ const quizForm = (so, q, intro = '') => `<form class="tv-quiz" data-tv-guess="${
     <p class="tv-msg tv-msg--err" role="alert"></p></form>`;
 
 function likeHTML(so) {
-  if (!likeOpen() || !mine || mine.team === so || !videoOf(so)) return '';
-  const c = mine.an_tuong;
-  if (c) return `<p class="tv-liked ${c === so ? 'is-me' : ''}">${c === so ? '★ Bạn đã chọn Team này là ấn tượng nhất.' : `Bạn đã chọn Team ${pad(c)} là ấn tượng nhất.`}</p>`;
+  const c = mine?.an_tuong;
+  if (!mine || (!c && (!likeOpen() || mine.team === so || !videoOf(so)))) return '';
+  if (c) return `<p class="tv-liked ${c === so ? 'is-me' : ''}">${c === so ? '★ Bạn đã chọn Team này là ấn tượng nhất.' : `Bạn đã chọn Team ${pad(c)} là ấn tượng nhất.`}${mine.du_doan ? ` Bạn đoán có ${mine.du_doan} người chọn Team đó.` : ''}</p>`;
   return `<div class="tv-card"><button type="button" class="btn btn--sm tv-like" data-tv-like="${so}">★ Chọn là Team ấn tượng nhất</button>
-    <p class="tv-msg">Mỗi người chỉ chọn một Team và không đổi được.</p></div>`;
+    <p class="tv-msg">Chọn một Team và đoán số người chọn giống bạn. Gửi rồi không đổi được.</p></div>`;
 }
 
 function renderPanel(force) {
@@ -252,7 +257,7 @@ function tileStatus(so) {
 }
 // Nút chọn ấn tượng: ẩn với Team của mình và sau khi đã chọn; chưa chọn tên thì bấm vào sẽ hỏi tên
 function likeButton(so) {
-  if (mine?.an_tuong === so) return '<span class="chal__liked">★ Ấn tượng nhất của bạn</span>';
+  if (mine?.an_tuong === so) return `<span class="chal__liked">★ Ấn tượng nhất của bạn</span>${mine.du_doan ? `<span class="chal__guess">Bạn đoán: <b>${mine.du_doan}</b> người chọn</span>` : ''}`;
   if (!likeOpen() || mine?.an_tuong || (mine && mine.team === so)) return '';
   return `<button type="button" class="chal__like" data-tv-like="${so}" aria-label="Chọn Team ${pad(so)} là ấn tượng nhất">☆ Chọn ấn tượng nhất</button>`;
 }
@@ -281,20 +286,41 @@ function renderGrid() {
 function renderWho() {
   const box = $('#chal-who'); if (!box) return;
   if (!V || !anyOpen()) { paint(box, ''); return; }
-  const hint = [topicOpen() ? 'Bấm vào video để xem và đoán chủ đề.' : '', likeOpen() && !mine?.an_tuong ? 'Bấm ☆ dưới một video để chọn Team ấn tượng nhất.' : '', 'Không chọn được cho Team của mình.'].filter(Boolean).join(' ');
+  const hint = [topicOpen() ? 'Bấm vào video để xem và đoán chủ đề.' : '', likeOpen() && !mine?.an_tuong ? 'Bấm ☆ dưới một video để chọn Team ấn tượng nhất và đoán số người chọn giống bạn.' : '', 'Không chọn được cho Team của mình.'].filter(Boolean).join(' ');
   paint(box, `<p class="tv-msg">${hint}</p>${mine ? hello() : namePrompt()}`);
+}
+
+// "12h00 Thứ Sáu, 04/12/2026", luôn theo giờ Việt Nam
+function dueText(iso) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  return `${+p.hour}h${p.minute} ${p.weekday}, ${p.day}/${p.month}/${p.year}`;
+}
+function timeLeft() {
+  const ms = Date.parse(V?.han) - Date.now(); if (!(ms > 0)) return '';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  return d ? `Còn ${d} ngày ${h} giờ` : h ? `Còn ${h} giờ ${m} phút` : `Còn ${m || 1} phút`;
+}
+// Trang để mở lâu: cập nhật đếm ngược; vừa qua hạn thì hỏi lại máy chủ để đóng phần bình chọn
+let askedAtDue = false;
+function tick() {
+  if (!V?.han || V.het_han) return;
+  if (!askedAtDue && Date.now() > Date.parse(V.han)) { askedAtDue = true; refresh(); } else renderPlay();
 }
 
 // Challenge 2: dòng số người tham gia; bảng kết quả dưới lưới video khi BTC công bố
 function renderPlay() {
   const count = $('#c2-count'), box = $('#chal-play');
   const published = !!V && (V.cong_bo_chu_de || V.cong_bo_an_tuong);
-  if (count) count.textContent = !V ? '' : anyOpen() ? `${V.so_nguoi} người đã tham gia` : published ? 'Đã đóng, xem kết quả bên dưới' : 'Phần đoán và bình chọn sắp mở';
+  if (count) count.textContent = !V ? '' : anyOpen() ? [timeLeft(), `${V.so_nguoi} người đã tham gia`].filter(Boolean).join(' · ') : published ? 'Đã đóng, xem kết quả bên dưới' : V.het_han ? `Đã hết hạn · ${V.so_nguoi} người đã tham gia` : 'Phần đoán và bình chọn sắp mở';
+  const due = $('#c2-due'); if (due && V?.han) due.textContent = dueText(V.han); // hạn lấy theo Google Sheet
   if (!box) return;
   box.hidden = !published; if (!published) return;
   const max = Math.max(1, ...(V.an_tuong || []).map(r => r.phieu));
+  const prize = V.giai_binh_chon;
   const results = `${V.an_tuong ? `<div class="tv-res"><p class="tv-card__h">Phiếu Team ấn tượng nhất</p>${[...V.an_tuong].sort((a, b) => b.phieu - a.phieu || a.so - b.so).map(r => `<div class="tv-bar"><span>Team ${pad(r.so)}</span><i style="--w:${r.phieu / max * 100}%"></i><b>${r.phieu}</b></div>`).join('')}</div>` : ''}
-    ${V.bxh ? `<div class="tv-res"><p class="tv-card__h">Đoán chủ đề giỏi nhất</p>${V.bxh.length ? `<ol class="tv-lead">${V.bxh.slice(0, 10).map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}</span><b>${r.dung}/${r.tong}</b></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có lượt đoán.</p>'}</div>` : ''}`;
+    ${V.bxh ? `<div class="tv-res"><p class="tv-card__h">Đoán chủ đề giỏi nhất</p>${V.bxh.length ? `<ol class="tv-lead">${V.bxh.slice(0, 10).map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}</span><b>${r.dung}/${r.tong}</b></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có lượt đoán.</p>'}</div>` : ''}
+    ${prize ? `<div class="tv-res"><p class="tv-card__h">Bình chọn đúng, đoán gần nhất</p>${prize.length ? `<ol class="tv-lead">${prize.map(r => `<li><span class="tv-lead__r">${r.hang}</span><span>${esc(r.ten)}${r.team ? ` <small>Team ${pad(r.team)}</small>` : ''}<small class="tv-lead__d">Chọn Team ${pad(r.chon)} · đoán ${r.du_doan}, thực tế ${r.thuc_te}</small></span></li>`).join('')}</ol>` : '<p class="tv-msg">Chưa có ai chọn đúng và gửi số dự đoán.</p>'}</div>` : ''}`;
   paint(box, `<div class="tv-results">${results}</div>`);
 }
 
@@ -322,13 +348,31 @@ async function guess(form) {
   mine = { ...mine, doan: { ...mine.doan, [so]: sent.doan[so] } }; keepChoices();
   renderAll(); refresh();
 }
-async function like(btn) {
-  const so = +btn.dataset.tvLike;
-  if (!confirm(`Chọn Team ${pad(so)} là Team ấn tượng nhất?\n\nMỗi người chỉ chọn một lần.`)) return;
-  const r = await send({ a: 'an_tuong', team_chon: so }, btn, t => alert(t));
+// Chọn Team ấn tượng: nhập luôn số người mình đoán cũng chọn Team đó, rồi mới gửi
+function openVote(so) {
+  if (!vote) vote = newDialog('tv-modal tv-vote', 'tv-vote-t');
+  const max = V?.cho_khach ? 999 : members.filter(m => m.team !== so).length; // không ai chọn được Team mình
+  vote.innerHTML = `<form class="tv-voteform" data-tv-vote="${so}" novalidate>
+    <p class="tv-id__t" id="tv-vote-t">★ Team ${pad(so)} ấn tượng nhất</p>
+    <label for="tv-du">Bạn đoán có bao nhiêu người chọn Team này (tính cả bạn)?</label>
+    <input id="tv-du" name="du_doan" type="number" inputmode="numeric" min="1" max="${max}" step="1" placeholder="Nhập số người, từ 1 đến ${max}" autofocus>
+    <p class="tv-msg">Thưởng cho người chọn đúng Team được bình chọn nhiều nhất và đoán gần số này nhất. Mỗi người chỉ gửi một lần, không đổi được.</p>
+    <p class="tv-msg tv-msg--err" role="alert"></p>
+    <button class="btn btn--gold" type="submit">Gửi bình chọn</button>
+    <button type="button" class="tv-link" data-tv-cancel>Huỷ</button></form>`;
+  vote.showModal();
+}
+async function like(form) {
+  const so = +form.dataset.tvVote, input = form.elements.du_doan, du = Number(input.value), max = +input.max;
+  const err = t => { form.querySelector('.tv-msg--err').textContent = t; };
+  if (!mine) return vote.close();
+  if (!(Number.isInteger(du) && du >= 1 && du <= max)) { err(`Hãy nhập một số nguyên từ 1 đến ${max}.`); return input.focus(); }
+  err('');
+  const r = await send({ a: 'an_tuong', team_chon: so, du_doan: du }, form.querySelector('[type="submit"]'), err);
   if (!r || !mine) return;
-  sent.an_tuong = r.da_chon || so;
-  mine = { ...mine, an_tuong: sent.an_tuong }; keepChoices();
+  sent.an_tuong = r.da_chon || so; sent.du_doan = r.da_chon ? r.du_doan || 0 : du;
+  mine = { ...mine, an_tuong: sent.an_tuong, du_doan: sent.du_doan }; keepChoices();
+  if (form.isConnected) vote.close();
   renderAll(); refresh();
 }
 
@@ -336,6 +380,7 @@ function bind() {
   document.addEventListener('submit', e => {
     if (e.target.matches('[data-tv-id]')) { e.preventDefault(); identify(e.target); }
     if (e.target.matches('[data-tv-guess]')) { e.preventDefault(); guess(e.target); }
+    if (e.target.matches('[data-tv-vote]')) { e.preventDefault(); like(e.target); }
   });
   document.addEventListener('change', e => {
     if (!e.target.matches('[data-tv-id] select[name="who"]')) return;
@@ -362,7 +407,8 @@ function bind() {
       requestAnimationFrame(() => { const body = $('#panel-body'), box = $('#p-video'); if (body && box) body.scrollTop = box.offsetTop - 12; });
       return;
     }
-    const l = e.target.closest('[data-tv-like]'); if (l) return mine ? like(l) : askName();
+    const l = e.target.closest('[data-tv-like]'); if (l) return mine ? openVote(+l.dataset.tvLike) : askName();
+    if (e.target.closest('[data-tv-cancel]')) return vote.close();
     if (e.target.closest('[data-tv-logout]')) return logout();
     if (e.target.closest('[data-tv-skip]')) return skip();
     if (e.target.closest('[data-tv-pickname]')) askName();
@@ -386,4 +432,5 @@ function bind() {
   renderAll(); // hộp chọn tên hiện ngay, không chờ máy chủ
   sync();
   await refresh();
+  setInterval(tick, 30e3);
 })();
