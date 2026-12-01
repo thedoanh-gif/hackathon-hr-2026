@@ -93,6 +93,10 @@
 .tv-id__t{flex:1 0 100%;margin:0;font-weight:700;font-size:15px;color:var(--primary-deep)}
 .tv-id input,.tv-id select{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid rgba(39,54,74,.22);background:#fff;color:var(--text)}
 .tv-id .tv-msg{flex:1 0 100%;margin:0}
+.tv-id select[name="who"]{flex:1 0 100%}
+.tv-id optgroup{font-weight:700;color:var(--primary-deep)}
+.tv-id option{font-weight:400;color:var(--text)}
+.tv-id input[hidden]{display:none}
 .tv-who{margin:12px 0 0;font-size:13.5px;color:var(--text-2)}
 
 .tv-play{margin-top:28px;padding:22px;border-radius:var(--r);background:#fff;border:1px solid rgba(39,54,74,.1)}
