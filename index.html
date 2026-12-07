@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/challenge.css?v=20261201e">
-<link rel="stylesheet" href="css/vinh-danh.css?v=20261207c">
+<link rel="stylesheet" href="css/tieu-chi.css?v=20261207">
+<link rel="stylesheet" href="css/vinh-danh.css?v=20261207d">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -31,8 +32,8 @@
       <a href="#lo-trinh">Lộ trình</a>
       <a href="#cac-doi">Các Team</a>
       <a href="#tieu-chi">Tiêu chí</a>
-      <a href="#cap-nhat">Cập nhật</a>
       <a href="#xep-hang">Xếp hạng</a>
+      <a href="#cap-nhat">Nhật ký</a>
       <a href="#hr-day">HR Day</a>
     </nav>
     <a class="btn btn--gold btn--sm" href="#cac-doi">Xem các Team</a>
@@ -54,7 +55,7 @@
         </div>
         <dl class="stats rv">
           <div><dt><span data-count="9">0</span></dt><dd>Team tham gia</dd></div>
-          <div><dt><span data-count="51" id="stat-people">0</span></dt><dd>Thành viên</dd></div>
+          <div><dt><span data-count="52" id="stat-people">0</span></dt><dd>Thành viên</dd></div>
           <div><dt><span data-count="5">0</span></dt><dd>Tuần thực hiện</dd></div>
         </dl>
       </div>
@@ -229,7 +230,7 @@
     <div class="wrap">
       <header class="sec__head sec__head--row">
         <div>
-          <p class="eyebrow rv" id="teams-eyebrow">9 Team · 51 thành viên</p>
+          <p class="eyebrow rv" id="teams-eyebrow">9 Team · 52 thành viên</p>
           <h2 class="h2 rv" data-ed="html:cac-doi.1">9 Team.<br>Ý tưởng phát triển<br><mark class="hl">về nhân sự</mark></h2>
         </div>
         <p class="sub rv" data-ed="html:cac-doi.2"><i>Chạm vào một điểm để xem thành viên và thông tin của Team. <br>Màu sắc mỗi Team sẽ thay đổi theo tiến độ thực tế.</i></p>
@@ -262,36 +263,30 @@
     </div>
   </section>
 
-  <!-- 4 · TIÊU CHÍ -->
+  <!-- 4 · TIÊU CHÍ (dữ liệu: data/program.json > co_cau_diem, tieu_chi, thang_diem) -->
   <section class="sec sec--criteria" id="tieu-chi" data-ground="light">
     <div class="wrap">
-      <header class="sec__head">
-        <p class="eyebrow rv" data-ed="html:tieu-chi.1">Tiêu chí chấm ĐIỂM</p>
-        <h2 class="h2 rv" data-ed="html:tieu-chi.2">Các tiêu chí&nbsp;<mark class="hl">quan trọng</mark></h2>
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:tieu-chi.1">Tiêu chí chấm điểm</p>
+          <h2 class="h2 rv" data-ed="html:tieu-chi.2">Kim chỉ nam <mark class="hl">ghi điểm</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:tieu-chi.5">Điểm chung cuộc ghép từ hai nguồn chấm, trên cùng ba tiêu chí.</p>
       </header>
+      <div class="score rv">
+        <p class="score__h"><span data-ed="html:tieu-chi.6">Điểm chung cuộc</span><b>100%</b></p>
+        <div class="score__bar" id="score-bar"></div>
+      </div>
+      <div class="crit2" id="criteria"></div>
+      <p class="crit2__scale rv" id="crit-scale"></p>
       <figure class="golden rv">
         <span class="golden__label" data-ed="html:tieu-chi.3">Nguyên tắc vàng</span>
         <blockquote id="golden"></blockquote>
       </figure>
-      <div class="crit" id="criteria"></div>
       <div class="rules rv">
         <h3 class="h3" data-ed="html:tieu-chi.4">Một số lưu ý</h3>
         <ul id="rules"></ul>
       </div>
-    </div>
-  </section>
-
-  <!-- 5 · CẬP NHẬT -->
-  <section class="sec sec--log" id="cap-nhat" data-ground="light">
-    <div class="wrap">
-      <header class="sec__head sec__head--row">
-        <div>
-          <p class="eyebrow rv" data-ed="html:cap-nhat.1">Nhật ký hoạt động</p>
-          <h2 class="h2 rv" data-ed="html:cap-nhat.2">Hành trình <mark class="hl">của các Team</mark></h2>
-        </div>
-        <p class="sub rv" data-ed="html:cap-nhat.3">Ảnh và tin tiến độ chỉ ghi lại hành trình, không lộ chủ đề của Team nào.</p>
-      </header>
-      <ol class="log" id="log"></ol>
     </div>
   </section>
 
@@ -306,6 +301,20 @@
         <p class="sub rv" id="rank-sub">Điểm là trung bình của các giám khảo theo các tiêu chí quan trọng.</p>
       </header>
       <div id="rank"></div>
+    </div>
+  </section>
+
+  <!-- 5 · CẬP NHẬT -->
+  <section class="sec sec--log" id="cap-nhat" data-ground="light">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:cap-nhat.1">Nhật ký hoạt động</p>
+          <h2 class="h2 rv" data-ed="html:cap-nhat.2">Hành trình <mark class="hl">của các Team</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:cap-nhat.3">Ảnh và tin tiến độ chỉ ghi lại hành trình, không lộ chủ đề của Team nào.</p>
+      </header>
+      <ol class="log" id="log"></ol>
     </div>
   </section>
 
@@ -379,7 +388,7 @@
 
 <noscript><p class="noscript">Trang cần bật JavaScript để hiển thị dữ liệu.</p></noscript>
 <script src="js/plexus.js"></script>
-<script type="module" src="js/site.js?v=20261201e"></script>
+<script type="module" src="js/site.js?v=20261207"></script>
 <script type="module" src="js/challenge.js?v=20261201e"></script>
 <script type="module" src="js/video.js?v=20261207"></script>
 <script type="module" src="js/vinh-danh.js?v=20261207"></script>

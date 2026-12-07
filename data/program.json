@@ -62,30 +62,66 @@
       "tuan": 5,
       "tu": "2026-12-07",
       "den": "2026-12-13",
-      "tieu_de": "Đóng gói sản phẩm",
-      "mo_ta": "Đóng gói sản phẩm,\nXây dựng slide trình bày.\nThực hành phân vai và demo trình bày.",
-      "moc": "10/12: các Team gửi Slide đến BTC",
+      "tieu_de": "Nước rút: đóng gói và chuẩn bị trình bày",
+      "mo_ta": "Tăng tốc sản phẩm: test nhanh, sửa gọn.\nXây dựng slide (gợi ý: Thực trạng – Vấn đề – Giải pháp – Đặc điểm sản phẩm – Demo – Hỏi đáp).\nPhân vai và tập duyệt trước.",
+      "moc": "12h00 Thứ Sáu 11/12: các Team gửi Slide đến BTC",
       "giai_doan": "trinh_bay"
+    }
+  ],
+  "_su_kien_huong_dan": "Các hoạt động hiện thêm trên Gantt và trong thẻ tuần. ket_qua: ngày công bố (tuỳ chọn). link: mục trên trang.",
+  "su_kien": [
+    {
+      "ten": "Challenge #1",
+      "phu": "Team Reveal",
+      "tu": "2026-11-19",
+      "den": "2026-11-29",
+      "link": "#challenge"
+    },
+    {
+      "ten": "Challenge #2",
+      "phu": "Đoán & Bình chọn",
+      "tu": "2026-12-01",
+      "den": "2026-12-02",
+      "ket_qua": "2026-12-07",
+      "link": "#vinh-danh"
+    },
+    {
+      "ten": "Nước rút",
+      "phu": "Đóng gói & trình bày",
+      "tu": "2026-12-07",
+      "den": "2026-12-14",
+      "link": "#hr-day"
     }
   ],
   "tieu_chi": [
     {
-      "ten": "Tính khả thi",
-      "mo_ta": "Sản phẩm chạy được và dùng thử được."
-    },
-    {
       "ten": "Mức độ tác động",
-      "mo_ta": "Giải đúng một việc HR có thật, cho đúng người."
+      "ty_trong": 35,
+      "cau_hoi": "Đáng làm không?",
+      "mo_ta": "Giải đúng một việc HR có thật, cho đúng người.",
+      "icon": "tac_dong"
     },
     {
-      "ten": "Phạm vi sử dụng",
-      "mo_ta": "Các đơn vị khác có thể dùng lại."
+      "ten": "Tính khả thi",
+      "ty_trong": 35,
+      "cau_hoi": "Làm được không?",
+      "mo_ta": "Sản phẩm chạy được, dùng thử được.",
+      "icon": "kha_thi"
+    },
+    {
+      "ten": "Trình bày thuyết phục",
+      "ty_trong": 30,
+      "cau_hoi": "Nghe xong muốn dùng thử ngay?",
+      "mo_ta": "Kể chuyện sáng tạo, trình bày thuyết phục.",
+      "icon": "trinh_bay"
     }
   ],
   "the_le": [
     "Thời gian trình bày: tối đa 30 phút (đã bao gồm cả thời gian cho khán giả dùng thử nếu có).",
-    "Các Team đảm bảo tiến độ theo tuần. Tất cả các thành viên cùng tham gia xây dựng và trình bày.",
-    "Chủ đề sản phẩm được giữ kín đến lúc Team trình bày tại HR DAY 15/12.",
+    "Slide gửi BTC trước 12h00 Thứ Sáu, 11/12. Thứ tự trình bày theo kết quả bốc thăm (xem mục HR Day).",
+    "Tất cả các thành viên cùng tham gia xây dựng và trình bày. Tập duyệt trước để chủ động phần hỏi đáp.",
+    "Đặt câu hỏi cho Team khác không có điểm cộng, nhưng là cách thể hiện sự quan tâm, chia sẻ và đồng hành.",
+    "Chủ đề sản phẩm được giữ kín đến lúc Team trình bày tại HR Day 15/12.",
     "Slide trình bày sẽ được cập nhật lên trang sau khi chương trình kết thúc."
   ],
   "hr_day": {
@@ -130,5 +166,17 @@
       "mau": "#5C9EEA"
     }
   ],
-  "_giai_doan_huong_dan": "Màu tiến độ của từng team trong chòm sao. Đổi tiến độ: sửa 'tien_do' của team trong teams.json thành một trong các mã ở đây."
+  "_giai_doan_huong_dan": "Màu tiến độ của từng team trong chòm sao. Đổi tiến độ: sửa 'tien_do' của team trong teams.json thành một trong các mã ở đây.",
+  "co_cau_diem": [
+    {
+      "ten": "Ban Giám khảo",
+      "ty_trong": 60
+    },
+    {
+      "ten": "CBNV chấm chéo",
+      "ty_trong": 40,
+      "ghi_chu": "chấm các Team còn lại"
+    }
+  ],
+  "thang_diem_mo_ta": "Mỗi tiêu chí chấm theo thang 1 – 10"
 }
