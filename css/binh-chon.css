@@ -143,3 +143,4 @@
 .bc-panel__h h3{font-size:32px}.bc-panel__h span{font-size:17px}
 .bc-bar__s{color:#EBD9AE;font-size:15px;line-height:1;text-align:center}
 .bc-bar__n{font-size:15px}.bc-bar__a{font-size:13px}
+.adm__mode[hidden]{display:none}
