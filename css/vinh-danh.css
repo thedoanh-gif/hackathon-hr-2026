@@ -81,3 +81,12 @@
 .sprint__meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .sprint__meta span{font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:rgba(232,238,247,.78)}
 .sprint__meta b{color:#E3C68A;font-weight:600}
+
+/* Thứ tự trình bày trong mục HR Day */
+.order{margin:clamp(56px,7vw,88px) auto 0;width:min(880px,100%);text-align:center}
+.order .eyebrow{margin-bottom:10px}
+.order__img{display:block;border-radius:var(--r);overflow:hidden;border:1px solid rgba(227,198,138,.35);box-shadow:0 34px 80px -40px rgba(0,0,0,.75);transition:transform .2s var(--ease)}
+.order__img:hover{transform:translateY(-2px)}
+.order__img img{width:100%;height:auto}
+.order__note{margin:16px 0 0;font-size:14px;color:rgba(232,238,247,.7)}
+.order__note b{color:#E3C68A;font-weight:600}
