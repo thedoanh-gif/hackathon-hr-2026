@@ -1,227 +1,280 @@
-// Bình chọn Team ngày HR Day (Supabase).
-// - Người bầu: chọn tên một lần (tên gắn với máy, mỗi máy một tên), chạm Team đã mở để bầu,
-//   đổi phiếu được tới khi BTC đóng. Không hiện số phiếu. BTC gỡ khóa được nếu chọn nhầm.
-// - BTC: mở bằng đường link …#btc-binh-chon, nhập mật khẩu, bật/tắt từng Team theo thứ tự trình bày.
-// - Cấu hình: data/config.json → supabase_url, supabase_anon, thu_tu_trinh_bay.
-// - Xem thử không cần Supabase: thêm ?demo-binh-chon vào đường link.
+// Chấm điểm của CBNV và BGK ngày HR Day (Supabase).
+// - Vào trang: hộp "Bạn là ai?" chọn tên (BGK đầu danh sách), xác nhận. Tên gắn với máy: mỗi máy một tên.
+// - 9 tab cho 9 Team; Team nào trình bày xong BTC mở thì chấm 3 tiêu chí (thang 1–10). Sửa được tới khi BTC đóng.
+//   Không chấm Team mình. Không hiện điểm của người khác.
+// - BTC: …#btc-binh-chon (mật khẩu), mở/khóa từng Team, xem ai đã vào/đã chấm, gỡ khóa, làm lại từ đầu.
+// - Cấu hình: data/config.json → supabase_url, supabase_anon, thu_tu_trinh_bay. Xem thử: ?demo-binh-chon
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
-const ME_KEY = 'hk_binh_chon_me', PASS_KEY = 'hk_binh_chon_btc', MAY_KEY = 'hk_may';
+const ME_KEY = 'hk_binh_chon_me', PASS_KEY = 'hk_binh_chon_btc', MAY_KEY = 'hk_may', SKIP_KEY = 'hk_binh_chon_xem';
 const read = (k, s = localStorage) => { try { return JSON.parse(s.getItem(k) || 'null'); } catch { return null; } };
 const write = (k, v, s = localStorage) => { try { v == null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); } catch {} };
 const shortArea = m => String(m || '').replace(/ trang trại$/i, '');
-const BGK = 0; // nhóm Ban giám khảo trong danh sách tên (team = 0)
-// Vị trí 9 Team trong mạng lưới (% của khung), theo bố cục chòm sao ở mục Các Team.
-const POS = { 1: [22, 30], 2: [44, 15], 3: [84, 28], 4: [16, 68], 5: [62, 58], 6: [37, 50], 7: [44, 85], 8: [82, 74], 9: [62, 34] };
-const EDGES = [[1, 2], [2, 9], [9, 3], [1, 6], [6, 9], [6, 5], [5, 8], [3, 8], [4, 6], [4, 7], [7, 5], [2, 6], [9, 5]];
+const BGK = 0; // nhóm Ban giám khảo (team = 0)
+const hm = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+const givenName = t => String(t).trim().split(/\s+/).pop();
+const byName = (a, b) => givenName(a.ten).localeCompare(givenName(b.ten), 'vi') || a.ten.localeCompare(b.ten, 'vi');
+const isAdminPage = () => location.hash === '#btc-binh-chon';
+const DEF_CRIT = [{ k: 'tac_dong', ten: 'Mức độ tác động', w: 35, q: 'Đáng làm không?' }, { k: 'kha_thi', ten: 'Tính khả thi', w: 35, q: 'Làm được không?' }, { k: 'trinh_bay', ten: 'Trình bày thuyết phục', w: 30, q: 'Nghe xong muốn dùng thử ngay?' }];
 
-let api, teams = [], order = [], members = [], st = { open: {}, dong: false, cong_bo: false }, me = null, toastT, pending = null, adminFilter = 'all';
-// Mã máy: chuỗi ngẫu nhiên lưu trên trình duyệt; server gắn tên với mã này.
+let api, teams = [], order = [], members = [], crit = DEF_CRIT;
+let st = { open: {}, dong: false }, me = null, tab = null, draft = {}, saving = {}, saved = {}, err = {};
+let modal = null, sig = '', toastT, saveT = {};
+
 function may() {
   let k = read(MAY_KEY);
-  if (!k || String(k).length < 16) { k = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); write(MAY_KEY, k); }
+  if (!k || String(k).length < 16) { k = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); write(MAY_KEY, k); }
   return k;
 }
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
 /* ---------- Kết nối ---------- */
 function supabaseApi(url, key) {
   const H = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  const NET = 'Không kết nối được máy chủ bình chọn. Kiểm tra mạng (wifi/4G) rồi tải lại trang.';
   const rpc = async (fn, args = {}) => {
-    let r; try { r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args) }); }
-    catch { throw new Error('Không kết nối được máy chủ bình chọn. Kiểm tra mạng (wifi/4G) rồi tải lại trang.'); }
+    let r; try { r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args) }); } catch { throw new Error(NET); }
     const j = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(j?.message || 'Không kết nối được máy chủ bình chọn.');
+    if (!r.ok) throw new Error(j?.message || NET);
     return j;
   };
-  const get = async path => { const r = await fetch(`${url}/rest/v1/${path}`, { headers: H }); if (!r.ok) throw new Error('Không tải được trạng thái.'); return r.json(); };
+  const get = async path => { const r = await fetch(`${url}/rest/v1/${path}`, { headers: H }); if (!r.ok) throw new Error(NET); return r.json(); };
   return {
     rpc,
     async state() {
-      const [ts, s] = await Promise.all([get('hk_team_state?select=team,mo'), get('hk_settings?select=dong,cong_bo')]);
+      const [ts, s] = await Promise.all([get('hk_team_state?select=team,mo'), get('hk_settings?select=dong')]);
       const open = {}; ts.forEach(t => { if (t.mo) open[t.team] = true; });
-      return { open, dong: !!s[0]?.dong, cong_bo: !!s[0]?.cong_bo };
+      return { open, dong: !!s[0]?.dong };
     },
-    async live(onChange) { // realtime; nếu không được thì chỉ hỏi lại định kỳ
+    async live(cb) {
       try {
         await loadScript('vendor/supabase/supabase.js?v=2.120.0');
-        const client = window.supabase.createClient(url, key);
-        let ok = false;
-        client.channel('hk-binh-chon')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'hk_team_state' }, onChange)
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'hk_settings' }, onChange)
-          .subscribe(s => { ok = s === 'SUBSCRIBED'; });
-        return () => ok;
-      } catch { return () => false; }
+        window.supabase.createClient(url, key).channel('hk-binh-chon')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'hk_team_state' }, cb)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'hk_settings' }, cb).subscribe();
+      } catch { /* chỉ hỏi lại định kỳ */ }
     }
   };
 }
-function demoApi() { // dữ liệu giả để xem thử giao diện
-  const names = ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C'];
-  const mem = [{ id: 100, ten: 'Giám khảo 1', team: 0 }, { id: 101, ten: 'Giám khảo 2', team: 0 }]; let id = 1; for (let t = 1; t <= 9; t++) names.forEach(n => mem.push({ id: id++, ten: `${n} (T${t})`, team: t }));
-  const open = { 2: true, 1: true, 6: true }, s = { dong: false, cong_bo: false }, votes = {};
+function demoApi() { // dữ liệu giả để xem thử
+  const mem = [{ id: 100, ten: 'Giám khảo Một', team: 0 }, { id: 101, ten: 'Giám khảo Hai', team: 0 }]; let id = 1;
+  for (let t = 1; t <= 9; t++) ['Nguyễn Văn An', 'Trần Thị Bình', 'Lê Văn Cường'].forEach(n => mem.push({ id: id++, ten: `${n} ${t}`, team: t }));
+  const open = { 2: true, 1: true, 6: true }, s = { dong: false }, sc = {};
   const who = (i, k) => { const m = mem.find(x => x.id === +i); if (!m) throw new Error('Không tìm thấy tên này.');
     if (m.may === k) return m; if (m.may) throw new Error('Tên này đã được chọn trên một máy khác. Nếu đó không phải bạn, hãy báo Ban tổ chức để gỡ khóa.');
     const o = mem.find(x => x.may === k); if (o) throw new Error(`Máy này đã chọn tên ${o.ten}. Mỗi máy chỉ dùng một tên.`);
     m.may = k; m.vao_luc = new Date().toISOString(); return m; };
   const adm = p => { if (p !== 'demo') throw new Error('Mật khẩu BTC chưa đúng.'); };
   let fire = () => {};
+  const mine = m => { const d = {}; Object.entries(sc).forEach(([k, v]) => { const [mid, t] = k.split('|'); if (+mid === m.id) d[t] = v; }); return d; };
+  const tb = (t, bgk) => { const v = Object.entries(sc).filter(([k]) => +k.split('|')[1] === t && (mem.find(m => m.id === +k.split('|')[0]).team === 0) === bgk).map(([, x]) => x.tac_dong * .35 + x.kha_thi * .35 + x.trinh_bay * .3); return [v.length, v.length ? Math.round(v.reduce((a, b) => a + b) / v.length * 100) / 100 : null]; };
   const F = {
     hk_list_members2: () => mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, da_chon: !!m.may })),
-    hk_whoami: a => { const m = mem.find(x => x.may === a.p_may); return m ? { id: m.id, ten: m.ten, team: m.team, chon: votes[m.id]?.team ?? null } : null; },
-    hk_admin_unlock: a => { adm(a.p_pass); const m = mem.find(x => x.id === a.p_member); if (m) { m.may = null; m.vao_luc = null; delete votes[m.id]; } return { ok: true }; },
-    hk_login: a => { const m = who(a.p_member, a.p_ma); return { ok: true, id: m.id, ten: m.ten, team: m.team, chon: votes[m.id]?.team ?? null }; },
-    hk_vote: a => { const m = who(a.p_member, a.p_ma); if (s.dong) throw new Error('Bình chọn đã đóng.'); if (!open[a.p_team]) throw new Error('Team này chưa mở bình chọn.'); if (a.p_team === m.team) throw new Error('Không bình chọn cho Team của mình.'); votes[m.id] = { team: a.p_team }; return { ok: true, chon: a.p_team, luc: new Date().toISOString() }; },
+    hk_whoami: a => { const m = mem.find(x => x.may === a.p_may); return m ? { id: m.id, ten: m.ten, team: m.team, diem: mine(m) } : null; },
+    hk_login: a => { const m = who(a.p_member, a.p_ma); return { ok: true, id: m.id, ten: m.ten, team: m.team }; },
+    hk_score: a => { const m = who(a.p_member, a.p_ma); if (s.dong) throw new Error('Bình chọn đã đóng.'); if (!open[a.p_team]) throw new Error('Team này chưa mở chấm điểm.'); if (a.p_team === m.team) throw new Error('Không chấm cho Team của mình.');
+      sc[`${m.id}|${a.p_team}`] = { tac_dong: a.p_tac_dong, kha_thi: a.p_kha_thi, trinh_bay: a.p_trinh_bay }; return { ok: true, luc: new Date().toISOString() }; },
     hk_admin_set_team: a => { adm(a.p_pass); if (a.p_mo) open[a.p_team] = true; else delete open[a.p_team]; fire(); return { ok: true }; },
-    hk_admin_set: a => { adm(a.p_pass); if (a.p_dong != null) s.dong = a.p_dong; if (a.p_cong_bo != null) s.cong_bo = a.p_cong_bo; fire(); return { ok: true }; },
-    hk_admin_reset: a => { adm(a.p_pass); for (const k in votes) delete votes[k]; for (const k in open) delete open[k]; mem.forEach(m => { m.may = null; m.vao_luc = null; }); s.dong = s.cong_bo = false; fire(); return { ok: true }; },
-    hk_admin_stats: a => { adm(a.p_pass); const ph = t => Object.values(votes).filter(v => v.team === t).length;
-      return { tong: mem.length, da_vao: mem.filter(m => m.may).length, da_bau: Object.keys(votes).length, doi: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(t => ({ team: t, mo: !!open[t], phieu: ph(t) })),
-        nguoi: mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, vao_luc: m.vao_luc || null, da_bau: !!votes[m.id] })) }; }
+    hk_admin_set: a => { adm(a.p_pass); if (a.p_dong != null) s.dong = a.p_dong; fire(); return { ok: true }; },
+    hk_admin_unlock: a => { adm(a.p_pass); const m = mem.find(x => x.id === a.p_member); if (m) { m.may = null; m.vao_luc = null; Object.keys(sc).forEach(k => { if (+k.split('|')[0] === m.id) delete sc[k]; }); } return { ok: true }; },
+    hk_admin_reset: a => { adm(a.p_pass); Object.keys(sc).forEach(k => delete sc[k]); Object.keys(open).forEach(k => delete open[k]); mem.forEach(m => { m.may = null; m.vao_luc = null; }); s.dong = false; fire(); return { ok: true }; },
+    hk_admin_stats: a => { adm(a.p_pass);
+      return { tong: mem.length, da_vao: mem.filter(m => m.may).length, da_cham: new Set(Object.keys(sc).map(k => k.split('|')[0])).size,
+        doi: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(t => { const [bp, bt] = tb(t, true), [cp, ct] = tb(t, false); return { team: t, mo: !!open[t], bgk_phieu: bp, bgk_tb: bt, cbnv_phieu: cp, cbnv_tb: ct }; }),
+        nguoi: mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, vao_luc: m.vao_luc || null, so_team: Object.keys(mine(m)).length })) }; }
   };
-  return {
-    rpc: async (fn, a) => { await new Promise(r => setTimeout(r, 150)); return JSON.parse(JSON.stringify(F[fn](a || {}))); },
-    state: async () => ({ open: { ...open }, ...s }),
-    live: async cb => { fire = cb; return () => true; }
-  };
+  return { rpc: async (fn, a) => { await new Promise(r => setTimeout(r, 120)); return JSON.parse(JSON.stringify(F[fn](a || {}))); }, state: async () => ({ open: { ...open }, dong: s.dong }), live: async cb => { fire = cb; } };
 }
-const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
 /* ---------- Khởi động ---------- */
 async function init() {
-  const sec = $('#binh-chon'); if (!sec) return;
-  const box = $('#bc-app');
-  const [cfg, td] = await Promise.all([
-    fetch('data/config.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({})),
-    fetch('data/teams.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))
-  ]);
+  const box = $('#bc-app'); if (!box) return;
+  const [cfg, td, pg] = await Promise.all(['data/config.json', 'data/teams.json', 'data/program.json'].map(u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))));
   teams = (td.doi || []).map(t => ({ so: t.so, mang: shortArea(t.mang) }));
   order = cfg.thu_tu_trinh_bay || teams.map(t => t.so);
-  const demo = /[?&]demo-binh-chon/.test(location.search);
-  if (demo) api = demoApi();
+  const keyOf = c => ({ tac_dong: 'tac_dong', kha_thi: 'kha_thi', trinh_bay: 'trinh_bay' }[c.icon]);
+  if (Array.isArray(pg.tieu_chi) && pg.tieu_chi.every(keyOf)) crit = pg.tieu_chi.map(c => ({ k: keyOf(c), ten: c.ten, w: c.ty_trong, q: c.cau_hoi }));
+  if (/[?&]demo-binh-chon/.test(location.search)) api = demoApi();
   else if (cfg.supabase_url && cfg.supabase_anon) api = supabaseApi(cfg.supabase_url.replace(/\/+$/, ''), cfg.supabase_anon);
-  else { box.innerHTML = `<p class="bc-wait">Bình chọn mở tại HR Day 15/12 cho thành viên các Team.</p>`; bindAdmin(); return; }
+  else { box.innerHTML = `<p class="bc-wait">Chấm điểm mở tại HR Day 15/12.</p>`; return; }
   me = read(ME_KEY);
-  try { members = await api.rpc('hk_list_members2'); } catch (e) { box.innerHTML = `<p class="bc-wait">${esc(e.message)}</p>`; return; }
-  await refresh(true);
-  api.rpc('hk_whoami', { p_may: may() }).then(r => { me = r || null; write(ME_KEY, me); render(); }).catch(() => {});
-  const isLive = await api.live(() => refresh());
-  setInterval(() => { if (!document.hidden) refresh(); }, 4000);
-  void isLive;
   bindAdmin();
+  try { members = await api.rpc('hk_list_members2'); }
+  catch (e) { box.innerHTML = `<p class="bc-wait">${esc(e.message)}</p>`; return; }
+  try { st = await api.state(); } catch {}
+  try { me = await api.rpc('hk_whoami', { p_may: may() }); } catch {}
+  write(ME_KEY, me);
+  pickTab(); render(true); maybeAsk();
+  box.addEventListener('click', onClick);
+  api.live(() => refresh());
+  setInterval(() => { if (!document.hidden) refresh(); }, 5000);
+  addEventListener('hashchange', maybeAsk);
 }
-async function refresh(first) {
+async function refresh() {
   try {
     const prev = st.open; st = await api.state();
-    if (!me) members = await api.rpc('hk_list_members2').catch(() => members);
-    if (!first) { const nw = Object.keys(st.open).map(Number).filter(t => !prev[t]); if (nw.length) toast(`Team ${nw.map(pad).join(', ')} vừa mở bình chọn`); }
+    const nw = order.filter(t => st.open[t] && !prev[t]);
+    if (nw.length) { toast(`Team ${nw.map(pad).join(', ')} vừa mở chấm điểm`); if (!tab || !st.open[tab]) tab = nw[0]; }
     render(); adminRefresh();
-  } catch { /* giữ trạng thái cũ, lần sau thử lại */ }
+  } catch {}
 }
 
-/* ---------- Giao diện người bầu ---------- */
-function nodeState(so) {
-  const mine = me && me.team === so, chosen = me && me.chon === so, open = !!st.open[so] && !st.dong;
-  return { mine, chosen, open, can: !!me && open && !mine && !chosen };
+/* ---------- Hộp "Bạn là ai?" khi mở trang ---------- */
+function maybeAsk() { if (!me && !read(SKIP_KEY) && !isAdminPage() && !modal) openModal(); }
+async function openModal() {
+  modal = { step: 'chon', pick: null, err: '', busy: false };
+  const el = document.createElement('div'); el.className = 'bc-modal'; el.id = 'bc-modal';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bc-m-t');
+  document.body.appendChild(el); el.addEventListener('click', onModal); el.addEventListener('change', onModal); el.addEventListener('submit', onModal);
+  drawModal();
+  api.rpc('hk_list_members2').then(x => { members = x; if (modal?.step === 'chon' && !el.contains(document.activeElement)) drawModal(); }).catch(() => {});
 }
-function render() {
-  const box = $('#bc-app'); if (!box) return;
-  const openCount = order.filter(so => st.open[so]).length;
-  const area = so => teams.find(t => t.so === so)?.mang || '';
-  const statusLine = st.dong ? 'Bình chọn đã đóng. Cảm ơn bạn đã tham gia.'
-    : openCount ? `Đã mở <b>${openCount}/${order.length}</b> Team · theo thứ tự trình bày` : 'Chưa có Team nào mở. Team nào trình bày xong sẽ được mở.';
-  const pills = order.map((so, i) => `<span class="bc-pill ${st.open[so] ? 'is-open' : ''}" title="Lượt ${i + 1}">${pad(so)}</span>`).join('');
-  const sub = so => { const s = nodeState(so); return s.mine ? 'Team của bạn' : s.chosen ? 'Phiếu của bạn' : st.open[so] ? area(so) : `Lượt ${order.indexOf(so) + 1}`; };
-  const cls = so => { const s = nodeState(so); return [s.chosen && 'is-chosen', s.mine && 'is-mine', st.open[so] && 'is-open', s.can && 'can'].filter(Boolean).join(' '); };
-  const lines = EDGES.map(([a, b]) => { const g = me?.chon === a || me?.chon === b;
-    return `<line x1="${POS[a][0]}" y1="${POS[a][1]}" x2="${POS[b][0]}" y2="${POS[b][1]}" class="${g ? 'is-gold' : ''}"/>`; }).join('');
-  const nodes = teams.map(t => `<button type="button" class="bc-node ${cls(t.so)}" style="left:${POS[t.so][0]}%;top:${POS[t.so][1]}%" data-team="${t.so}" ${nodeState(t.so).can ? '' : 'aria-disabled="true"'} aria-label="Team ${pad(t.so)}, ${esc(sub(t.so))}">
-      <span class="bc-node__n">${pad(t.so)}</span><span class="bc-node__s">${esc(sub(t.so))}</span></button>`).join('');
-  const rows = order.map(so => { const s = nodeState(so);
-    return `<button type="button" class="bc-row ${cls(so)}" data-team="${so}" ${s.can ? '' : 'aria-disabled="true"'}>
-      <span class="bc-row__n">${pad(so)}</span><span class="bc-row__a">${esc(area(so))}</span>
-      <span class="bc-row__s">${s.mine ? 'Team của bạn' : s.chosen ? 'Đã bầu' : st.open[so] ? (st.dong ? 'Đã đóng' : 'Bầu') : 'Chờ trình bày'}</span></button>`; }).join('');
-  const myTeam = me?.chon ? `Team ${pad(me.chon)} <small>· ${esc(area(me.chon))}</small>` : 'Chưa bầu';
-  box.innerHTML = `
-    <div class="bc-grid">
-      <div class="bc-side">
-        ${me ? `<div class="bc-me"><span class="bc-me__av">${esc(initials(me.ten))}</span><div><b>${esc(me.ten)}</b><span>${me.team === BGK ? 'Ban giám khảo' : `Team ${pad(me.team)} · ${esc(area(me.team))}`}</span></div><button type="button" class="bc-link" data-act="wrong">Chọn nhầm tên?</button></div>
-          <div class="bc-vote"><span class="bc-vote__k">Phiếu của bạn</span><p class="bc-vote__v">${myTeam}</p><span class="bc-vote__h">${st.dong ? 'Phiếu đã được chốt.' : me.chon ? 'Muốn đổi, chạm vào Team khác đang mở.' : 'Chạm vào một Team đang sáng để bầu.'}</span></div>`
-        : loginForm()}
-        <div class="bc-status"><p>${statusLine}</p><div class="bc-pills">${pills}</div></div>
-      </div>
-      <div class="bc-net" aria-label="Mạng lưới 9 Team">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodes}
-        <ul class="bc-legend"><li><i class="l-open"></i>Đã mở, chạm để bầu</li><li><i class="l-gold"></i>Phiếu của bạn</li><li><i class="l-wait"></i>Chờ trình bày</li><li><i class="l-mine"></i>Team của bạn</li></ul>
-      </div>
-      <div class="bc-list">${rows}</div>
-    </div>
-    <div class="bc-toast" role="status" aria-live="polite"></div>${pending ? confirmBox() : ''}`;
-  box.onclick = onClick;
-  const f = $('#bc-login'); if (f) { f.onsubmit = onLogin; $('#bc-name').onchange = onLogin; }
-  const c = $('#bc-confirm'); if (c) { c.onsubmit = onConfirm; c.querySelector('button[type=submit]').focus(); }
+function closeModal() { $('#bc-modal')?.remove(); modal = null; }
+function nameOptions() {
+  const groups = [BGK, ...teams.map(t => t.so)].map(so => {
+    const list = members.filter(m => m.team === so); if (!list.length) return '';
+    if (so !== BGK) list.sort(byName);
+    const label = so === BGK ? 'Ban giám khảo' : `Team ${pad(so)} · ${teams.find(t => t.so === so)?.mang || ''}`;
+    return `<optgroup label="${esc(label)}">${list.map(m => `<option value="${m.id}"${m.da_chon ? ' disabled' : ''}${modal?.pick === m.id ? ' selected' : ''}>${esc(m.ten)}${m.da_chon ? ' (đã vào)' : ''}</option>`).join('')}</optgroup>`;
+  }).join('');
+  return `<option value="" disabled${modal?.pick ? '' : ' selected'}>Chọn tên của bạn…</option>${groups}`;
 }
-const initials = n => String(n).replace(/[^\p{L}\s]/gu, '').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-const nameOptions = () => `<option value="">Chọn tên của bạn</option>` + [BGK, ...teams.map(t => t.so)].map(so => {
-  const list = members.filter(m => m.team === so); if (!list.length) return '';
-  const label = so === BGK ? 'Ban giám khảo' : `Team ${pad(so)} · ${teams.find(t => t.so === so)?.mang || ''}`;
-  return `<optgroup label="${esc(label)}">${list.map(m => `<option value="${m.id}" ${m.da_chon ? 'disabled' : ''}>${esc(m.ten)}${m.da_chon ? ' (đã vào)' : ''}</option>`).join('')}</optgroup>`;
-}).join('');
-function loginForm() {
-  return `<form class="bc-login" id="bc-login">
-    <p class="bc-login__t">Bạn là ai?</p>
-    <label>Họ tên<select id="bc-name" required>${nameOptions()}</select></label>
-    <button class="btn btn--gold" type="submit">Tiếp tục</button>
-    <p class="bc-login__n">Mỗi máy chỉ dùng được một tên. Chọn đúng tên của bạn nhé.</p>
-    <p class="bc-msg" role="alert"></p>
-  </form>`;
+function drawModal() {
+  const el = $('#bc-modal'); if (!el || !modal) return;
+  const m = members.find(x => x.id === modal.pick);
+  const sub = m ? (m.team === BGK ? 'Ban giám khảo' : `Team ${pad(m.team)} · ${teams.find(t => t.so === m.team)?.mang || ''}`) : '';
+  el.innerHTML = modal.step === 'chon'
+    ? `<form class="bc-modal__box" data-m="pick">
+        <p class="bc-modal__k">HR Day Hackathon 2026</p>
+        <p class="bc-modal__name" id="bc-m-t">Bạn là ai?</p>
+        <p class="bc-modal__txt">Chọn tên của bạn để chấm điểm các Team tại HR Day.</p>
+        <select id="bc-name" aria-label="Tên của bạn" required>${nameOptions()}</select>
+        <button class="btn btn--gold" type="submit">Tiếp tục</button>
+        <p class="bc-msg" role="alert">${esc(modal.err)}</p>
+        <button type="button" class="bc-link bc-modal__skip" data-m="skip">Tôi chỉ xem, không chấm điểm</button>
+      </form>`
+    : `<form class="bc-modal__box" data-m="ok">
+        <p class="bc-modal__k">Xác nhận tên của bạn</p>
+        <p class="bc-modal__name" id="bc-m-t">${esc(m?.ten)}</p>
+        <p class="bc-modal__team">${esc(sub)}</p>
+        <p class="bc-modal__txt">Tên này sẽ được <b>đăng nhập và ghi nhớ trên máy của bạn</b>, dùng để chấm điểm trong HR Hackathon. Mỗi máy chỉ dùng một tên, và tên này sẽ không đăng nhập được trên máy khác.</p>
+        <div class="bc-modal__act"><button class="btn" type="button" data-m="back">Chọn lại</button><button class="btn btn--gold" type="submit"${modal.busy ? ' disabled' : ''}>${modal.busy ? 'Đang xác nhận…' : 'Xác nhận'}</button></div>
+        <p class="bc-msg" role="alert">${esc(modal.err)}</p>
+      </form>`;
+  (el.querySelector('select') || el.querySelector('button[type=submit]'))?.focus();
 }
-function confirmBox() {
-  const area = teams.find(t => t.so === pending.team)?.mang || '';
-  return `<div class="bc-modal" role="dialog" aria-modal="true" aria-labelledby="bc-cf-t"><form class="bc-modal__box" id="bc-confirm">
-    <p class="bc-modal__k">Xác nhận tên của bạn</p>
-    <p class="bc-modal__name" id="bc-cf-t">${esc(pending.ten)}</p>
-    <p class="bc-modal__team">${pending.team === BGK ? 'Ban giám khảo' : `Team ${pad(pending.team)} · ${esc(area)}`}</p>
-    <p class="bc-modal__txt">Tên này sẽ được <b>đăng nhập và ghi nhớ trên máy của bạn</b>, dùng để bình chọn trong HR Hackathon. Mỗi máy chỉ dùng một tên, và tên này sẽ không đăng nhập được trên máy khác.</p>
-    <div class="bc-modal__act"><button class="btn" type="button" data-act="back">Chọn lại</button><button class="btn btn--gold" type="submit">Xác nhận</button></div>
-    <p class="bc-msg" role="alert"></p>
-  </form></div>`;
-}
-function onLogin(e) {
+async function onModal(e) {
+  const t = e.target;
+  if (e.type === 'change' && t.id === 'bc-name') { modal.pick = +t.value; modal.err = ''; modal.step = 'xac_nhan'; return drawModal(); }
+  if (e.type === 'click') {
+    const a = t.closest('[data-m]')?.dataset.m;
+    if (a === 'skip') { write(SKIP_KEY, true); closeModal(); render(true); }
+    if (a === 'back') { modal.step = 'chon'; modal.err = ''; drawModal(); }
+    return;
+  }
+  if (e.type !== 'submit') return;
   e.preventDefault();
-  const id = +$('#bc-name').value, msg = $('.bc-msg');
-  const m = members.find(x => x.id === id);
-  if (!m) { if (e.type === 'submit') msg.textContent = 'Chọn tên của bạn.'; return; }
-  pending = m; render();
-}
-async function onConfirm(e) {
-  e.preventDefault();
-  const msg = $('.bc-msg'), btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; msg.textContent = '';
+  if (modal.step === 'chon') { const v = +$('#bc-name').value; if (!v) { modal.err = 'Hãy chọn tên của bạn.'; return drawModal(); } modal.pick = v; modal.step = 'xac_nhan'; return drawModal(); }
+  modal.busy = true; modal.err = ''; drawModal();
   try {
-    const r = await api.rpc('hk_login', { p_member: pending.id, p_ma: may() });
-    me = { id: r.id, ten: r.ten, team: r.team, chon: r.chon }; write(ME_KEY, me); pending = null; render();
+    const r = await api.rpc('hk_login', { p_member: modal.pick, p_ma: may() });
+    me = { id: r.id, ten: r.ten, team: r.team, diem: {} };
+    try { me = (await api.rpc('hk_whoami', { p_may: may() })) || me; } catch {}
+    write(ME_KEY, me); write(SKIP_KEY, null); closeModal(); pickTab(); render(true);
+    toast(`Xin chào ${givenName(me.ten)}! Tên đã được ghi nhớ trên máy này.`);
   } catch (err) {
-    msg.textContent = err.message; btn.disabled = false;
-    api.rpc('hk_list_members2').then(x => { members = x; }).catch(() => {});
+    modal.busy = false; modal.err = err.message; modal.step = 'chon'; modal.pick = null; drawModal();
+    api.rpc('hk_list_members2').then(x => { members = x; if (modal && !$('#bc-modal').contains(document.activeElement)) drawModal(); }).catch(() => {});
   }
 }
-async function onClick(e) {
-  if (e.target.closest('[data-act="wrong"]')) { toast('Tên đã gắn với máy này. Nếu chọn nhầm, hãy báo Ban tổ chức để gỡ khóa.'); return; }
-  if (e.target.closest('[data-act="back"]')) { pending = null; render(); return; }
-  const b = e.target.closest('[data-team]'); if (!b) return;
-  const so = +b.dataset.team, s = nodeState(so);
-  if (!me) { toast('Chọn tên của bạn trước khi bầu.'); $('#bc-name')?.focus(); return; }
-  if (s.mine) { toast('Không bình chọn cho Team của mình.'); return; }
-  if (!st.open[so]) { toast(`Team ${pad(so)} chưa trình bày, chưa mở bình chọn.`); return; }
-  if (!s.can) return;
-  const old = me.chon; me = { ...me, chon: so }; render();
-  try { await api.rpc('hk_vote', { p_member: me.id, p_ma: may(), p_team: so }); write(ME_KEY, me); toast(old ? `Đã đổi phiếu sang Team ${pad(so)}` : `Đã bầu Team ${pad(so)}`); }
-  catch (err) {
-    me = { ...me, chon: old }; toast(err.message);
-    if (/máy khác|thiết bị/i.test(err.message)) { me = null; write(ME_KEY, null); api.rpc('hk_list_members2').then(x => { members = x; render(); }).catch(() => {}); }
-    render(); refresh();
+
+/* ---------- Chấm điểm ---------- */
+const canScore = so => !!me && !!st.open[so] && !st.dong && me.team !== so;
+const myScore = so => draft[so] || me?.diem?.[so] || null;
+const total = d => d && crit.every(c => d[c.k]) ? Math.round(crit.reduce((s, c) => s + d[c.k] * c.w, 0) / crit.reduce((s, c) => s + c.w, 0) * 10) / 10 : null;
+function pickTab() {
+  if (tab && teams.some(t => t.so === tab)) return;
+  tab = order.find(so => canScore(so) && !me?.diem?.[so]) || order.find(so => st.open[so]) || order[0];
+}
+function render(force) {
+  const box = $('#bc-app'); if (!box) return;
+  const s = JSON.stringify([st, me?.id, me?.team, tab, Object.keys(me?.diem || {})]);
+  if (!force && s === sig) return; // không vẽ lại khi không có gì đổi
+  sig = s;
+  const area = so => teams.find(t => t.so === so)?.mang || '';
+  const others = order.filter(so => me?.team !== so);
+  const done = others.filter(so => me?.diem?.[so]).length, openCount = order.filter(so => st.open[so]).length;
+  const tabs = order.map((so, i) => {
+    const d = me?.diem?.[so], mine = me && me.team === so, op = !!st.open[so];
+    const lbl = mine ? 'Team bạn' : d ? `✓ ${total(d)}` : op ? (st.dong ? 'Đã đóng' : 'Chấm') : `Lượt ${i + 1}`;
+    return `<button type="button" role="tab" class="bc-tab${tab === so ? ' is-on' : ''}${op ? ' is-open' : ''}${d ? ' is-done' : ''}${mine ? ' is-mine' : ''}" data-tab="${so}" aria-selected="${tab === so}">
+      <b>${pad(so)}</b><span>${lbl}</span></button>`;
+  }).join('');
+  const head = me
+    ? `<div class="bc-me"><span class="bc-me__av">${esc(givenName(me.ten).slice(0, 2).toUpperCase())}</span><div><b>${esc(me.ten)}</b><span>${me.team === BGK ? 'Ban giám khảo' : `Team ${pad(me.team)} · ${esc(area(me.team))}`}</span></div>
+       <div class="bc-me__p"><b>${done}/${others.length}</b><span>Team đã chấm</span></div><button type="button" class="bc-link" data-act="wrong">Chọn nhầm tên?</button></div>`
+    : `<div class="bc-me bc-me--guest"><div><b>Bạn đang xem</b><span>Chọn tên để chấm điểm các Team.</span></div><button type="button" class="btn btn--gold btn--sm" data-act="ask">Chọn tên</button></div>`;
+  box.innerHTML = `${head}
+    <p class="bc-status">${st.dong ? 'Chấm điểm đã đóng. Cảm ơn bạn đã tham gia.' : openCount ? `Đã mở <b>${openCount}/${order.length}</b> Team · theo thứ tự trình bày` : 'Chưa có Team nào mở. Team nào trình bày xong sẽ được mở để chấm.'}</p>
+    <div class="bc-tabs" role="tablist" aria-label="9 Team">${tabs}</div>
+    <div class="bc-work"><div class="bc-panel" role="tabpanel">${panel(tab)}</div><aside class="bc-cmp" aria-label="Điểm bạn đã chấm">${compare()}</aside></div>
+    <div class="bc-toast" role="status" aria-live="polite"></div>`;
+}
+function panel(so) {
+  const area = teams.find(t => t.so === so)?.mang || '';
+  const title = `<div class="bc-panel__h"><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
+  if (me && me.team === so) return `${title}<p class="bc-note">Đây là Team của bạn. Bạn chấm các Team còn lại nhé.</p>`;
+  if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (lượt ${order.indexOf(so) + 1}).</p>`;
+  const d = myScore(so) || {}, can = canScore(so);
+  const rows = crit.map(c => `<fieldset class="bc-crit"${can ? '' : ' disabled'}>
+      <legend><b>${esc(c.ten)}</b> <small>${c.w}%</small><span>${esc(c.q || '')}</span></legend>
+      <div class="bc-scale">${Array.from({ length: 10 }, (_, i) => i + 1).map(v => `<button type="button" class="bc-sc${d[c.k] === v ? ' on' : ''}" data-team="${so}" data-k="${c.k}" data-v="${v}" aria-pressed="${d[c.k] === v}" aria-label="${esc(c.ten)}: ${v} điểm">${v}</button>`).join('')}</div>
+    </fieldset>`).join('');
+  const t = total(d);
+  const status = !me ? 'Chọn tên để chấm điểm.' : st.dong ? 'Đã đóng, điểm của bạn đã được chốt.' : err[so] ? esc(err[so]) : saving[so] ? 'Đang lưu…' : saved[so] ? `Đã lưu lúc ${saved[so]}. Bạn sửa được tới khi BTC đóng.` : t ? 'Đã lưu.' : 'Chọn đủ 3 tiêu chí, điểm sẽ tự lưu.';
+  return `${title}${rows}<div class="bc-sum"><span class="bc-sum__t">${t ? `Điểm của bạn: <b>${t}</b>` : ''}</span><span class="bc-sum__s${err[so] ? ' is-err' : ''}" role="status">${status}</span></div>`;
+}
+// Biểu đồ so sánh điểm của chính người chấm giữa các Team
+function compare() {
+  const area = so => teams.find(t => t.so === so)?.mang || '';
+  const rows = order.filter(so => me?.team !== so).map(so => {
+    const d = myScore(so), t = total(d), part = d && !t;
+    const segs = crit.map(c => `<i style="width:${d?.[c.k] ? d[c.k] * c.w / 10 : 0}%" class="c-${c.k}"></i>`).join('');
+    return `<button type="button" class="bc-bar${tab === so ? ' is-on' : ''}${st.open[so] ? '' : ' is-wait'}" data-tab="${so}">
+      <span class="bc-bar__n">${pad(so)}</span><span class="bc-bar__a">${esc(area(so))}</span>
+      <span class="bc-bar__track">${segs}</span><span class="bc-bar__v">${t ?? (part ? '…' : '—')}</span></button>`;
+  }).join('');
+  const best = Math.max(0, ...order.map(so => total(myScore(so)) || 0));
+  return `<p class="bc-cmp__t">Điểm bạn đã chấm</p>
+    <div class="bc-cmp__l">${crit.map(c => `<span><i class="c-${c.k}"></i>${esc({ tac_dong: 'Tác động', kha_thi: 'Khả thi', trinh_bay: 'Trình bày' }[c.k] || c.ten)}</span>`).join('')}</div>
+    <div class="bc-cmp__rows">${rows}</div>
+    <p class="bc-cmp__n">${best ? 'Thanh càng dài, điểm càng cao. Chạm vào một Team để xem lại hoặc sửa.' : 'Chấm xong Team nào, thanh điểm của Team đó hiện ở đây để bạn so sánh.'}</p>`;
+}
+function onClick(e) {
+  const a = e.target.closest('[data-act]')?.dataset.act;
+  if (a === 'ask') { write(SKIP_KEY, null); return openModal(); }
+  if (a === 'wrong') return toast('Tên đã gắn với máy này. Nếu chọn nhầm, hãy báo Ban tổ chức để gỡ khóa.');
+  const tb = e.target.closest('[data-tab]'); if (tb) { tab = +tb.dataset.tab; return render(true); }
+  const b = e.target.closest('.bc-sc'); if (!b) return;
+  if (!me) { toast('Chọn tên để chấm điểm.'); return openModal(); }
+  const so = +b.dataset.team; if (!canScore(so)) return;
+  draft[so] = { ...(myScore(so) || {}), [b.dataset.k]: +b.dataset.v }; err[so] = ''; saved[so] = '';
+  $('.bc-panel').innerHTML = panel(so); $('.bc-cmp').innerHTML = compare();
+  if (crit.every(c => draft[so][c.k])) { clearTimeout(saveT[so]); saveT[so] = setTimeout(() => save(so), 500); }
+}
+async function save(so) {
+  const d = draft[so]; if (!d) return;
+  saving[so] = true; if (tab === so) $('.bc-panel').innerHTML = panel(so);
+  try {
+    const r = await api.rpc('hk_score', { p_member: me.id, p_ma: may(), p_team: so, p_tac_dong: d.tac_dong, p_kha_thi: d.kha_thi, p_trinh_bay: d.trinh_bay });
+    me.diem = { ...(me.diem || {}), [so]: d }; write(ME_KEY, me); saved[so] = hm(r.luc || Date.now());
+    if (draft[so] === d) delete draft[so];
+  } catch (e2) {
+    err[so] = e2.message;
+    if (/máy khác|thiết bị|không tìm thấy/i.test(e2.message)) { me = null; write(ME_KEY, null); }
   }
+  saving[so] = false; render(true);
 }
 function toast(t) {
   const el = $('.bc-toast'); if (!el) return;
@@ -229,54 +282,57 @@ function toast(t) {
 }
 
 /* ---------- Bảng điều khiển BTC: …#btc-binh-chon ---------- */
-let adm = null;
-function bindAdmin() { const go = () => { if (location.hash === '#btc-binh-chon') openAdmin(); }; addEventListener('hashchange', go); go(); }
+let adm = null, adminFilter = 'all';
+function bindAdmin() { const go = () => { if (isAdminPage()) openAdmin(); }; addEventListener('hashchange', go); go(); }
 function openAdmin() {
   if (adm || !api) return;
-  const el = document.createElement('div'); el.className = 'bc-adm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Điều khiển bình chọn');
+  closeModal();
+  const el = document.createElement('div'); el.className = 'bc-adm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Điều khiển chấm điểm');
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   adm = { el, pass: read(PASS_KEY, sessionStorage), stats: null };
   el.onclick = onAdminClick; el.onsubmit = onAdminSubmit;
   drawAdmin(); adminRefresh();
 }
-function closeAdmin() { adm?.el.remove(); adm = null; document.body.style.overflow = ''; if (location.hash === '#btc-binh-chon') history.replaceState(null, '', location.pathname + location.search); }
+function closeAdmin() { adm?.el.remove(); adm = null; document.body.style.overflow = ''; if (isAdminPage()) history.replaceState(null, '', location.pathname + location.search); }
 async function adminRefresh() {
   if (!adm?.pass) return;
   try { adm.stats = await api.rpc('hk_admin_stats', { p_pass: adm.pass }); adm.err = ''; }
   catch (e) { if (/mật khẩu/i.test(e.message)) { adm.pass = null; write(PASS_KEY, null, sessionStorage); } adm.err = e.message; }
-  drawAdmin();
+  if (!adm.el.contains(document.activeElement) || document.activeElement === document.body) drawAdmin();
 }
 function drawAdmin() {
   if (!adm) return;
-  const head = `<div class="bc-adm__top"><div><p class="bc-adm__k">Quản trị · chỉ BTC</p><h2>Điều khiển bình chọn HR Day</h2></div><button type="button" class="bc-adm__x" data-a="close" aria-label="Đóng">✕</button></div>`;
+  const head = `<div class="bc-adm__top"><div><p class="bc-adm__k">Quản trị · chỉ BTC</p><h2>Điều khiển chấm điểm HR Day</h2></div><button type="button" class="bc-adm__x" data-a="close" aria-label="Đóng">✕</button></div>`;
   if (!adm.pass) { adm.el.innerHTML = `<div class="bc-adm__in">${head}<form class="bc-adm__login"><label>Mật khẩu BTC<input type="password" id="bc-pass" required autocomplete="current-password"></label><button class="btn btn--gold" type="submit">Vào</button><p class="bc-msg" role="alert">${esc(adm.err || '')}</p></form></div>`; $('#bc-pass', adm.el)?.focus(); return; }
   const s = adm.stats; if (!s) { adm.el.innerHTML = `<div class="bc-adm__in">${head}<p>Đang tải…</p></div>`; return; }
   const by = {}; (s.doi || []).forEach(d => by[d.team] = d);
   const area = so => teams.find(t => t.so === so)?.mang || '';
-  const rows = order.map((so, i) => { const d = by[so] || {}; return `<tr><td>${i + 1}</td><td><b>Team ${pad(so)}</b></td><td>${esc(area(so))}</td>
-    <td><button type="button" class="bc-sw ${d.mo ? 'on' : ''}" data-a="team" data-team="${so}" ${st.dong ? 'disabled' : ''} aria-pressed="${!!d.mo}"><i></i>${d.mo ? 'Đang mở' : 'Khóa'}</button></td><td class="num">${d.mo || d.phieu ? d.phieu : '—'}</td></tr>`; }).join('');
-  const hm = t => t ? new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
-  const ppl = (s.nguoi || []).filter(m => adminFilter === 'all' || (adminFilter === 'chua_vao' && !m.vao_luc) || (adminFilter === 'chua_bau' && m.vao_luc && !m.da_bau));
+  const cell = (n, tb) => n ? `${n} phiếu · <b>${tb}</b>` : '—';
+  const rows = order.map((so, i) => { const d = by[so] || {}; return `<tr><td>${i + 1}</td><td><b>Team ${pad(so)}</b><br><small>${esc(area(so))}</small></td>
+    <td><button type="button" class="bc-sw ${d.mo ? 'on' : ''}" data-a="team" data-team="${so}" ${st.dong ? 'disabled' : ''} aria-pressed="${!!d.mo}"><i></i>${d.mo ? 'Đang mở' : 'Khóa'}</button></td>
+    <td>${cell(d.bgk_phieu, d.bgk_tb)}</td><td>${cell(d.cbnv_phieu, d.cbnv_tb)}</td></tr>`; }).join('');
+  const ppl = (s.nguoi || []).filter(m => adminFilter === 'all' || (adminFilter === 'chua_vao' && !m.vao_luc) || (adminFilter === 'chua_cham' && m.vao_luc && !m.so_team));
   const people = ppl.map(m => `<tr><td>${m.team === BGK ? 'BGK' : `Team ${pad(m.team)}`}</td><td>${esc(m.ten)}</td>
-    <td>${m.da_bau ? '<span class="bc-tag ok">Đã bầu</span>' : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
+    <td>${m.so_team ? `<span class="bc-tag ok">Đã chấm ${m.so_team} Team</span>` : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
     <td>${m.vao_luc ? hm(m.vao_luc) : '—'}</td>
     <td class="num">${m.vao_luc ? `<button type="button" class="bc-unlock" data-a="unlock" data-id="${m.id}" data-ten="${esc(m.ten)}">Gỡ khóa</button>` : ''}</td></tr>`).join('');
   const f = (k, t) => `<button type="button" class="bc-f ${adminFilter === k ? 'on' : ''}" data-a="filter" data-f="${k}">${t}</button>`;
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
-    <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã bầu</span><b>${s.da_bau}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận phiếu'}${st.cong_bo ? ' · Đã công bố' : ''}</b></div></div>
+    <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
     <div class="bc-adm__body">
-      <table class="bc-adm__t"><thead><tr><th>Lượt</th><th>Team</th><th>Mảng</th><th>Bình chọn</th><th class="num">Số phiếu</th></tr></thead><tbody>${rows}</tbody></table>
+      <div><table class="bc-adm__t"><thead><tr><th>Lượt</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="bc-ppl__n">Điểm một phiếu = ${crit.map(c => `${c.w}% ${c.ten.toLowerCase()}`).join(' + ')}. Chỉ BTC thấy bảng này.</p></div>
       <div class="bc-adm__side">
-        <div class="bc-card"><b>Kết thúc bình chọn</b><p>Sau khi đóng, phiếu cuối cùng của mỗi người được chốt.</p>
-          <button type="button" class="btn ${st.dong ? '' : 'btn--gold'}" data-a="dong">${st.dong ? 'Mở lại bình chọn' : 'Đóng bình chọn'}</button></div>
-        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: bỏ toàn bộ phiếu, khóa lại 9 Team và gỡ khóa tên trên mọi máy.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
+        <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Sau khi đóng, điểm của mọi người được chốt.</p>
+          <button type="button" class="btn ${st.dong ? '' : 'btn--gold'}" data-a="dong">${st.dong ? 'Mở lại' : 'Đóng chấm điểm'}</button></div>
+        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: bỏ toàn bộ điểm, khóa lại 9 Team và gỡ khóa tên trên mọi máy.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
         <p class="bc-msg" role="alert">${esc(adm.err || '')}</p>
       </div>
     </div>
     <section class="bc-ppl">
-      <div class="bc-ppl__h"><h3>Người tham gia</h3><div class="bc-fs">${f('all', 'Tất cả')}${f('chua_vao', 'Chưa vào')}${f('chua_bau', 'Đã vào, chưa bầu')}</div></div>
-      <p class="bc-ppl__n">Gỡ khóa khi ai đó chọn nhầm tên hoặc đổi máy. Phiếu hiện tại của người đó sẽ không còn được tính, họ chọn lại tên và bầu lại.</p>
-      <table class="bc-adm__t"><thead><tr><th>Team</th><th>Họ tên</th><th>Trạng thái</th><th>Vào lúc</th><th></th></tr></thead><tbody>${people || '<tr><td colspan="5">Không có ai.</td></tr>'}</tbody></table>
+      <div class="bc-ppl__h"><h3>Người tham gia</h3><div class="bc-fs">${f('all', 'Tất cả')}${f('chua_vao', 'Chưa vào')}${f('chua_cham', 'Đã vào, chưa chấm')}</div></div>
+      <p class="bc-ppl__n">Gỡ khóa khi ai đó chọn nhầm tên hoặc đổi máy. Điểm người đó đã chấm sẽ không còn được tính, họ chọn lại tên và chấm lại.</p>
+      <table class="bc-adm__t"><thead><tr><th>Nhóm</th><th>Họ tên</th><th>Trạng thái</th><th>Vào lúc</th><th></th></tr></thead><tbody>${people || '<tr><td colspan="5">Không có ai.</td></tr>'}</tbody></table>
     </section></div>`;
 }
 async function onAdminSubmit(e) {
@@ -291,12 +347,11 @@ async function onAdminClick(e) {
   b.disabled = true;
   try {
     if (a === 'team') { const so = +b.dataset.team; await api.rpc('hk_admin_set_team', { p_pass: P, p_team: so, p_mo: !(adm.stats?.doi || []).find(d => d.team === so)?.mo }); }
-    if (a === 'dong') { if (!st.dong && !confirm('Đóng bình chọn? Phiếu sẽ được chốt.')) { b.disabled = false; return; } await api.rpc('hk_admin_set', { p_pass: P, p_dong: !st.dong, p_cong_bo: null }); }
-    if (a === 'cong_bo') await api.rpc('hk_admin_set', { p_pass: P, p_dong: null, p_cong_bo: !st.cong_bo });
-    if (a === 'unlock') { if (!confirm(`Gỡ khóa ${b.dataset.ten}? Phiếu hiện tại của người này sẽ không còn được tính.`)) { b.disabled = false; return; } await api.rpc('hk_admin_unlock', { p_pass: P, p_member: +b.dataset.id }); }
-    if (a === 'reset') { if (prompt('Làm lại từ đầu: bỏ toàn bộ phiếu và gỡ khóa tên trên mọi máy. Gõ LAMLAI để xác nhận.') !== 'LAMLAI') { b.disabled = false; return; } await api.rpc('hk_admin_reset', { p_pass: P }); }
-  } catch (err) { adm.err = err.message; }
-  await refresh();
+    if (a === 'dong') { if (!st.dong && !confirm('Đóng chấm điểm? Điểm sẽ được chốt.')) { b.disabled = false; return; } await api.rpc('hk_admin_set', { p_pass: P, p_dong: !st.dong, p_cong_bo: null }); }
+    if (a === 'unlock') { if (!confirm(`Gỡ khóa ${b.dataset.ten}? Điểm người này đã chấm sẽ không còn được tính.`)) { b.disabled = false; return; } await api.rpc('hk_admin_unlock', { p_pass: P, p_member: +b.dataset.id }); }
+    if (a === 'reset') { if (prompt('Làm lại từ đầu: bỏ toàn bộ điểm và gỡ khóa tên trên mọi máy. Gõ LAMLAI để xác nhận.') !== 'LAMLAI') { b.disabled = false; return; } await api.rpc('hk_admin_reset', { p_pass: P }); }
+  } catch (err2) { adm.err = err2.message; }
+  await refresh(); drawAdmin();
 }
 
 init();
