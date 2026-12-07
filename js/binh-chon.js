@@ -344,7 +344,8 @@ async function adminRefresh() {
   if (!adm?.pass) return;
   try { adm.stats = await api.rpc('hk_admin_stats', { p_pass: adm.pass }); adm.err = ''; }
   catch (e) { if (/mật khẩu/i.test(e.message)) { adm.pass = null; write(PASS_KEY, null); navAdmin(); } adm.err = e.message; }
-  if (!adm.unlock && (!adm.el.contains(document.activeElement) || document.activeElement === document.body)) drawAdmin();
+  const ae = document.activeElement; // chỉ hoãn vẽ lại khi đang gõ/tick trong bảng
+  if (!adm.unlock && !(adm.el.contains(ae) && ae.matches('input, select, textarea'))) drawAdmin();
 }
 function drawAdmin() {
   if (!adm) return;
@@ -357,6 +358,18 @@ function drawAdmin() {
   const rows = order.map((so, i) => { const d = by[so] || {}; return `<tr><td>${i + 1}</td><td><b>Team ${pad(so)}</b><br><small>${esc(area(so))}</small></td>
     <td><button type="button" class="bc-sw ${d.mo ? 'on' : ''}" data-a="team" data-team="${so}" ${st.dong ? 'disabled' : ''} aria-pressed="${!!d.mo}"><i></i>${d.mo ? 'Đang mở' : 'Khóa'}</button></td>
     <td>${cell(d.bgk_phieu, d.bgk_tb)}</td><td>${cell(d.cbnv_phieu, d.cbnv_tb)}</td></tr>`; }).join('');
+  // bảng xếp hạng realtime: BGK 60% + CBNV 40% (thiếu một bên thì tạm tính theo bên còn lại)
+  const num = v => v == null || v === '' ? null : Number(v);
+  const rk = order.map(so => { const d = by[so] || {}, b = d.bgk_phieu ? num(d.bgk_tb) : null, c = d.cbnv_phieu ? num(d.cbnv_tb) : null;
+    const t = b != null && c != null ? b * .6 + c * .4 : b ?? c; return { so, d, b, c, t: t == null ? null : Math.round(t * 100) / 100, du: b != null && c != null }; })
+    .sort((x, y) => (y.t ?? -1) - (x.t ?? -1) || order.indexOf(x.so) - order.indexOf(y.so));
+  const topT = rk[0]?.t;
+  const rank = rk.map((r, i) => `<tr class="${r.t == null ? 'is-none' : ''}"><td class="bc-rk__n">${r.t == null ? '' : i + 1}</td>
+    <td><b>Team ${pad(r.so)}</b> <small>${esc(area(r.so))}</small></td>
+    <td class="num">${r.b != null ? r.b.toFixed(2) : '—'}<small>${r.d.bgk_phieu ? ` · ${r.d.bgk_phieu}` : ''}</small></td>
+    <td class="num">${r.c != null ? r.c.toFixed(2) : '—'}<small>${r.d.cbnv_phieu ? ` · ${r.d.cbnv_phieu}` : ''}</small></td>
+    <td class="bc-rk__bar"><i style="width:${(r.t || 0) * 10}%"></i></td>
+    <td class="num bc-rk__t">${r.t != null ? r.t.toFixed(2) : '—'}${r.t != null && !r.du ? '<small title="Mới có điểm một bên">tạm</small>' : ''}${r.t != null && r.t === topT ? ' <span class="bc-rk__s">★</span>' : ''}</td></tr>`).join('');
   const ppl = (s.nguoi || []).filter(m => adminFilter === 'all' || (adminFilter === 'chua_vao' && !m.vao_luc) || (adminFilter === 'chua_cham' && m.vao_luc && !m.so_team));
   const people = ppl.map(m => `<tr><td>${m.team === BGK ? 'BGK' : `Team ${pad(m.team)}`}</td><td>${esc(m.ten)}</td>
     <td>${m.so_team ? `<span class="bc-tag ok">Đã chấm ${m.so_team} Team</span>` : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
@@ -368,11 +381,14 @@ function drawAdmin() {
   const f = (k, t) => `<button type="button" class="bc-f ${adminFilter === k ? 'on' : ''}" data-a="filter" data-f="${k}">${t}</button>`;
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
     <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
+    <section class="bc-rk"><div class="bc-ppl__h"><h3>Bảng xếp hạng <span class="bc-live">● Trực tiếp</span></h3></div>
+      <table class="bc-adm__t"><thead><tr><th>#</th><th>Team</th><th class="num">BGK 60%</th><th class="num">CBNV 40%</th><th></th><th class="num">Tổng /10</th></tr></thead><tbody>${rank}</tbody></table>
+      <p class="bc-ppl__n">Tự cập nhật mỗi vài giây. Số nhỏ cạnh điểm là số phiếu. "tạm" = Team mới có điểm của một bên (BGK hoặc CBNV), tổng đang tính theo bên đó.</p></section>
     <div class="bc-adm__body">
       <div><table class="bc-adm__t"><thead><tr><th>TT</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="bc-ppl__n">Điểm một phiếu = ${crit.map(c => `${c.w}% ${c.ten.toLowerCase()}`).join(' + ')}. Chỉ BTC thấy bảng này.</p></div>
       <div class="bc-adm__side">
-        <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Sau khi đóng, điểm của mọi người được chốt.</p>
+        <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Đóng để chốt: không ai chấm hay sửa được nữa. Bảng xếp hạng ở trên vẫn giữ nguyên.</p>
           <button type="button" class="btn ${st.dong ? '' : 'btn--gold'}" data-a="dong">${st.dong ? 'Mở lại' : 'Đóng chấm điểm'}</button></div>
         <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: bỏ toàn bộ điểm, khóa lại 9 Team và gỡ khóa tên trên mọi máy.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
         <p class="bc-msg" role="alert">${esc(adm.err || '')}</p>

@@ -144,3 +144,16 @@
 .bc-bar__s{color:#EBD9AE;font-size:15px;line-height:1;text-align:center}
 .bc-bar__n{font-size:15px}.bc-bar__a{font-size:13px}
 .adm__mode[hidden]{display:none}
+/* Bảng xếp hạng realtime trong quản trị */
+.bc-rk{display:flex;flex-direction:column;gap:10px}
+.bc-rk h3{display:flex;align-items:center;gap:10px}
+.bc-live{font-size:12px;font-weight:600;color:#1F8A4C;background:#E4F5EA;border-radius:99px;padding:3px 10px;letter-spacing:.02em}
+.bc-adm__t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bc-adm__t td small{color:var(--text-2,#6B7280);font-size:12px}
+.bc-rk__n{font-weight:700;color:var(--primary-deep,#234C87);width:32px}
+.bc-rk tbody tr:first-child:not(.is-none) td{background:#F7F0E2}
+.bc-rk tr.is-none td{color:#9AA3AF}
+.bc-rk__bar{width:34%;min-width:120px}.bc-rk__bar i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#2F5D9F,#B88A2D);min-width:0}
+.bc-rk__t{font-weight:700;font-size:16px;color:var(--primary-deep,#234C87)}.bc-rk__t small{margin-left:6px;font-weight:500;color:#9D6F1D}
+.bc-rk__s{color:#B88A2D}
+@media (max-width:640px){.bc-rk__bar{display:none}}
