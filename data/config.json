@@ -5,19 +5,19 @@
   "thang_diem": 10,
   "tieu_chi": [
     {
-      "ma": "kha_thi",
-      "ten": "Tính khả thi",
-      "trong_so": 1
-    },
-    {
       "ma": "tac_dong",
       "ten": "Mức độ tác động",
-      "trong_so": 1
+      "trong_so": 35
+    },
+    {
+      "ma": "kha_thi",
+      "ten": "Tính khả thi",
+      "trong_so": 35
     },
     {
       "ma": "pham_vi",
-      "ten": "Phạm vi sử dụng",
-      "trong_so": 1
+      "ten": "Trình bày thuyết phục",
+      "trong_so": 30
     }
   ],
   "mo_binh_chon": false,

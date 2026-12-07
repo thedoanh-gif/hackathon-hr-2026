@@ -244,7 +244,7 @@ function bindJudge() {
 }
 function openJudge() {
   if (C.$('#judge')) return;
-  const crit = (cfg.tieu_chi || []).length ? cfg.tieu_chi : [{ ma: 'kha_thi', ten: 'Tính khả thi' }, { ma: 'tac_dong', ten: 'Mức độ tác động' }, { ma: 'pham_vi', ten: 'Phạm vi sử dụng' }];
+  const crit = (cfg.tieu_chi || []).length ? cfg.tieu_chi : [{ ma: 'tac_dong', ten: 'Mức độ tác động' }, { ma: 'kha_thi', ten: 'Tính khả thi' }, { ma: 'pham_vi', ten: 'Trình bày thuyết phục' }];
   const el = document.createElement('div'); el.id = 'judge'; el.className = 'judge';
   el.innerHTML = `<div class="judge__panel" role="dialog" aria-modal="true" aria-label="Chấm điểm">
     <header class="judge__head"><h2>Chấm điểm HR Day</h2><button type="button" class="judge__x" aria-label="Đóng">×</button></header>

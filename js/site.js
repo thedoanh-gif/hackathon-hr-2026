@@ -157,20 +157,55 @@ function gantt(lo_trinh, hrDay, gf, cur) {
   </div></div>`;
 }
 
-const ICON = [
-  /* Tính khả thi */ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8.5 21h7M12 17.5V21"/><path d="M8.8 11.2l2.2 2.2 4.4-4.6"/></svg>',
-  /* Mức độ tác động */ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="3.5"/><path d="M11 13l9-9M16.5 4H20v3.5"/></svg>',
-  /* Phạm vi sử dụng */ '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.6"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="19.5" cy="18" r="1.8"/><path d="M6 7.2l3.9 3.1M18 7.2l-3.9 3.1M6 16.8l3.9-3.1M18 16.8l-3.9-3.1"/></svg>'
-];
+const SV = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  tac_dong: SV('<circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>'),
+  kha_thi: SV('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
+  pham_vi: SV('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'),
+  bgk: SV('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>'),
+  cbnv: SV('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  cup: SV('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+  check: SV('<path d="M20 6 9 17l-5-5"/>', 3)
+};
 
 function renderCriteria() {
-  $('#criteria').innerHTML = state.program.tieu_chi.map((c, i) => `
-    <div class="crit__i rv" style="transition-delay:${i * .08}s" title="${esc(c.mo_ta)}">
-      <span class="crit__ic" aria-hidden="true">${ICON[i] || ''}</span><b data-ed="program.tieu_chi.${i}.ten">${esc(c.ten)}</b>
-    </div>`).join('');
-  $('#rules').innerHTML = state.program.the_le.map((r, i) => `<li data-ed="program.the_le.${i}">${esc(r)}</li>`).join('');
-  $('#golden').textContent = state.program.quy_tac_vang || ''; $('#golden').dataset.ed = 'program.quy_tac_vang';
-  if (!state.program.quy_tac_vang) $('.golden').hidden = true;
+  const P = state.program, cd = P.cham_diem || {}, list = P.tieu_chi || [];
+  const maxW = Math.max(...list.map(c => +c.trong_so || 0), 1);
+  const formula = cd.bgk ? `
+    <div class="sf rv">
+      <div class="sf__row">
+        <div class="sf__b"><span class="sf__ic" aria-hidden="true">${ICON.bgk}</span><div><b>${cd.bgk}%</b><span>Ban giám khảo</span></div></div>
+        <span class="sf__op" aria-hidden="true">+</span>
+        <div class="sf__b"><span class="sf__ic" aria-hidden="true">${ICON.cbnv}</span><div><b>${cd.cbnv}%</b><span>CBNV chấm chéo</span></div></div>
+        <span class="sf__op" aria-hidden="true">=</span>
+        <div class="sf__b sf__b--gold"><span class="sf__ic" aria-hidden="true">${ICON.cup}</span><div><b>100</b><span>Điểm chung cuộc</span></div></div>
+      </div>
+      ${cd.ghi_chu_bang_diem ? `<p class="sf__note" data-ed="program.cham_diem.ghi_chu_bang_diem">* ${esc(cd.ghi_chu_bang_diem)}</p>` : ''}
+    </div>` : '';
+  const cards = list.map((c, i) => `
+    <article class="cc rv" style="transition-delay:${i * .08}s">
+      <div class="cc__top">
+        <span class="cc__ic" aria-hidden="true">${ICON[c.ma] || ''}</span>
+        <div class="cc__w">${c.trong_so ? `<b>${c.trong_so}<small>%</small></b>` : ''}<span>Tiêu chí ${pad(i + 1)}${c.cau_hoi_lon ? ' · ' + esc(c.cau_hoi_lon) : ''}</span></div>
+      </div>
+      ${c.trong_so ? `<i class="cc__bar" style="--w:${c.trong_so / maxW * 100}%" aria-hidden="true"></i>` : ''}
+      <h3 class="cc__t" data-ed="program.tieu_chi.${i}.ten">${esc(c.ten)}</h3>
+      ${c.cau_hoi ? `<p class="cc__q" data-ed="program.tieu_chi.${i}.cau_hoi">${esc(c.cau_hoi)}</p>` : ''}
+      ${c.mo_ta ? `<p class="cc__d" data-ed="program.tieu_chi.${i}.mo_ta">${esc(c.mo_ta)}</p>` : ''}
+      ${(c.goi_y || []).length ? `<ul class="cc__l">${c.goi_y.map((g, j) => `<li><span aria-hidden="true">${ICON.check}</span><span data-ed="program.tieu_chi.${i}.goi_y.${j}">${esc(g)}</span></li>`).join('')}</ul>` : ''}
+      ${c.luu_y ? `<p class="cc__n"><span aria-hidden="true">${ICON.cbnv}</span><span data-ed="program.tieu_chi.${i}.luu_y">${esc(c.luu_y)}</span></p>` : ''}
+    </article>`).join('');
+  const msg = cd.thong_diep || [];
+  const foot = cd.bgk ? `
+    <div class="cf">
+      <div class="cf__i rv"><span class="cf__ic cf__ic--txt" aria-hidden="true">1–${cd.thang_diem || 10}</span><div><b>Thang điểm 1–${cd.thang_diem || 10}</b><p data-ed="program.cham_diem.ghi_chu_thang_diem">${esc(cd.ghi_chu_thang_diem || '')}</p></div></div>
+      <div class="cf__i rv"><span class="cf__ic" aria-hidden="true">${ICON.cbnv}</span><div><b>CBNV chấm chéo</b><p data-ed="program.cham_diem.ghi_chu_cbnv">${esc(cd.ghi_chu_cbnv || '')}</p></div></div>
+      ${msg.length ? `<blockquote class="cf__q rv"><b data-ed="program.cham_diem.thong_diep.0">${esc(msg[0])}</b>${msg[1] ? `<span data-ed="program.cham_diem.thong_diep.1">${esc(msg[1])}</span>` : ''}</blockquote>` : ''}
+    </div>` : '';
+  $('#criteria').innerHTML = formula + `<div class="cc-grid">${cards}</div>` + foot;
+  $('#rules').innerHTML = P.the_le.map((r, i) => `<li data-ed="program.the_le.${i}">${esc(r)}</li>`).join('');
+  $('#golden').textContent = P.quy_tac_vang || ''; $('#golden').dataset.ed = 'program.quy_tac_vang';
+  if (!P.quy_tac_vang) $('.golden').hidden = true;
 }
 
 function renderLegend() {
