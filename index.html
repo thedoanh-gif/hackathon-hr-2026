@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/challenge.css?v=20261201e">
+<link rel="stylesheet" href="css/vinh-danh.css?v=20261207">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -26,13 +27,12 @@
     </a>
     <nav class="nav__links" aria-label="Mục chính">
       <a href="#challenge">Challenge</a>
+      <a href="#vinh-danh">Vinh danh</a>
       <a href="#lo-trinh">Lộ trình</a>
       <a href="#cac-doi">Các Team</a>
       <a href="#tieu-chi">Tiêu chí</a>
       <a href="#cap-nhat">Cập nhật</a>
-      <a href="#du-doan" hidden>Dự đoán</a>
       <a href="#xep-hang">Xếp hạng</a>
-      <a href="#binh-chon">Bình chọn</a>
       <a href="#hr-day">HR Day</a>
     </nav>
     <a class="btn btn--gold btn--sm" href="#cac-doi">Xem các Team</a>
@@ -159,6 +159,50 @@
     </div>
   </section>
 
+  <!-- 1b · VINH DANH CHALLENGE #2 (video + ảnh: data/challenge.json > challenge2.ket_qua) -->
+  <section class="sec sec--win" id="vinh-danh" data-ground="dark">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:vinh-danh.1">Kết quả Challenge #2</p>
+          <h2 class="h2 rv" data-ed="html:vinh-danh.2">Vinh danh <mark class="hl">người thắng cuộc</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:vinh-danh.3">Cảm ơn mọi người đã xem, đoán và bình chọn cho video của các Team. Chúc mừng những gương mặt về đích của Challenge #2.</p>
+      </header>
+      <div class="win">
+        <article class="win__top rv">
+          <span class="win__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8l4 3 4-6 4 6 4-3-2 10H6z" fill="currentColor"/><rect x="6" y="19.5" width="12" height="1.8" rx=".9" fill="currentColor"/></svg></span>
+          <p class="win__label" data-ed="html:vinh-danh.4">Team chiến thắng</p>
+          <h3 class="win__team" data-ed="html:vinh-danh.5">Team 03</h3>
+          <p class="win__desc" data-ed="html:vinh-danh.6">Video được bình chọn ấn tượng nhất</p>
+          <ul class="win__members" id="win-members" data-team="3"></ul>
+        </article>
+        <article class="win__card rv">
+          <span class="win__no">01</span>
+          <p class="win__label" data-ed="html:vinh-danh.7">Giải dự đoán đúng Team thắng cuộc</p>
+          <h3 class="win__name" data-ed="html:vinh-danh.8">Nguyễn Thu Thủy</h3>
+          <p class="win__meta" data-ed="html:vinh-danh.9">Team 08 · THFC</p>
+        </article>
+        <article class="win__card rv">
+          <span class="win__no">02</span>
+          <p class="win__label" data-ed="html:vinh-danh.10">Giải dự đoán đúng chủ đề</p>
+          <h3 class="win__name" data-ed="html:vinh-danh.11">Nguyễn Thanh Thủy</h3>
+          <p class="win__meta" data-ed="html:vinh-danh.12">Team 04 · THG</p>
+        </article>
+      </div>
+      <div class="win__media" id="win-media" hidden>
+        <figure class="win__video" id="win-video" hidden>
+          <div class="win__frame" id="win-player"></div>
+          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Video công bố kết quả Challenge #2</figcaption>
+        </figure>
+        <div class="win__gal" id="win-gal" hidden>
+          <h3 class="h3" data-ed="html:vinh-danh.13">Danh sách dự đoán</h3>
+          <div class="win__grid" id="win-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 2 · LỘ TRÌNH -->
   <section class="sec sec--road" id="lo-trinh" data-ground="light">
     <div class="wrap">
@@ -248,20 +292,6 @@
     </div>
   </section>
 
-  <!-- 5a · DỰ ĐOÁN (PICK'EM) · hiện khi config có sheet_url -->
-  <section class="sec sec--pick" id="du-doan" data-ground="dark" hidden>
-    <div class="wrap">
-      <header class="sec__head sec__head--row">
-        <div>
-          <p class="eyebrow rv" data-ed="html:du-doan.1">Pick'em</p>
-          <h2 class="h2 rv" data-ed="html:du-doan.2">Ai sẽ <mark class="hl">vô địch</mark>?</h2>
-        </div>
-        <p class="sub rv" data-ed="html:du-doan.3">Đoán Top 3 chung cuộc và loại sản phẩm của từng Team. <br>Điểm cao nhất lên bảng Nhà tiên tri, nhận quà tại HR Day.</p>
-      </header>
-      <div class="pick" id="pick"><p class="vote__status">Đang tải…</p></div>
-    </div>
-  </section>
-
   <!-- 5b · BẢNG XẾP HẠNG -->
   <section class="sec sec--rank" id="xep-hang" data-ground="dark">
     <div class="wrap">
@@ -273,20 +303,6 @@
         <p class="sub rv" id="rank-sub">Điểm là trung bình của các giám khảo theo các tiêu chí quan trọng.</p>
       </header>
       <div id="rank"></div>
-    </div>
-  </section>
-
-  <!-- 5c · BÌNH CHỌN TEAM YÊU THÍCH -->
-  <section class="sec sec--vote" id="binh-chon" data-ground="dark">
-    <div class="wrap">
-      <header class="sec__head sec__head--row">
-        <div>
-          <p class="eyebrow rv" data-ed="html:binh-chon.1">Giải thưởng</p>
-          <h2 class="h2 rv" data-ed="html:binh-chon.2">Team được <mark class="hl">yêu thích nhất</mark></h2>
-        </div>
-        <p class="sub rv" data-ed="html:binh-chon.3">Sau HR Day, mỗi thành viên bình chọn một Team mình yêu thích nhất. Không bình chọn cho Team của mình.</p>
-      </header>
-      <div class="vote" id="vote"></div>
     </div>
   </section>
 
@@ -347,5 +363,6 @@
 <script type="module" src="js/site.js?v=20261201e"></script>
 <script type="module" src="js/challenge.js?v=20261201e"></script>
 <script type="module" src="js/video.js?v=20261201e"></script>
+<script type="module" src="js/vinh-danh.js?v=20261207"></script>
 </body>
 </html>
