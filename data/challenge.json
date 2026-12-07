@@ -16,9 +16,9 @@
     "poster": "media/challenge2-poster.webp",
     "ket_qua": {
       "_ghi_chu": "Vinh danh kết quả Challenge #2. 'video': link YouTube/Drive hoặc file media/challenge2-ket-qua.mp4. 'anh': danh sách ảnh trong data/img/. Để trống thì trang ẩn phần video/ảnh.",
-      "video": "",
-      "poster": "",
-      "anh": []
+      "video": "media/challenge2-ket-qua.mp4",
+      "poster": "media/challenge2-ket-qua-poster.webp",
+      "anh": [{ "src": "data/img/challenge2-ds-du-doan.webp", "alt": "Bảng xếp hạng đoán chủ đề, toàn bộ 51 CBNV" }]
     }
   },
   "videos": [],
