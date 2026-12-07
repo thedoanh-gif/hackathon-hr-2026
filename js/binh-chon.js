@@ -28,7 +28,8 @@ function may() {
 function supabaseApi(url, key) {
   const H = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   const rpc = async (fn, args = {}) => {
-    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args) });
+    let r; try { r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: H, body: JSON.stringify(args) }); }
+    catch { throw new Error('Không kết nối được máy chủ bình chọn. Kiểm tra mạng (wifi/4G) rồi tải lại trang.'); }
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new Error(j?.message || 'Không kết nối được máy chủ bình chọn.');
     return j;
