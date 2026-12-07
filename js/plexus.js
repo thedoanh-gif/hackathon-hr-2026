@@ -18,7 +18,7 @@
     const n = Math.round(Math.min(90, Math.max(28, W * H / 16000)));
     pts = Array.from({ length: n }, () => ({
       x: Math.random() * W, y: Math.random() * H,
-      vx: (Math.random() - .5) * .14, vy: (Math.random() - .5) * .14,
+      vx: (Math.random() - .5) * .182, vy: (Math.random() - .5) * .182, // +30% (07/12)
       r: Math.random() * 1.4 + .6, hue: Math.random()
     }));
   }

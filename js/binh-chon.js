@@ -77,6 +77,7 @@ function demoApi() { // dữ liệu giả để xem thử
       sc[`${m.id}|${a.p_team}`] = { tac_dong: a.p_tac_dong, kha_thi: a.p_kha_thi, trinh_bay: a.p_trinh_bay }; return { ok: true, luc: new Date().toISOString() }; },
     hk_admin_set_team: a => { adm(a.p_pass); if (a.p_mo) open[a.p_team] = true; else delete open[a.p_team]; fire(); return { ok: true }; },
     hk_admin_set: a => { adm(a.p_pass); if (a.p_dong != null) s.dong = a.p_dong; fire(); return { ok: true }; },
+    hk_admin_unlock2: a => { adm(a.p_pass); const m = mem.find(x => x.id === a.p_member); if (m) { m.may = null; m.vao_luc = null; if (!a.p_giu_diem) Object.keys(sc).forEach(k => { if (+k.split('|')[0] === m.id) delete sc[k]; }); } return { ok: true }; },
     hk_admin_unlock: a => { adm(a.p_pass); const m = mem.find(x => x.id === a.p_member); if (m) { m.may = null; m.vao_luc = null; Object.keys(sc).forEach(k => { if (+k.split('|')[0] === m.id) delete sc[k]; }); } return { ok: true }; },
     hk_admin_reset: a => { adm(a.p_pass); Object.keys(sc).forEach(k => delete sc[k]); Object.keys(open).forEach(k => delete open[k]); mem.forEach(m => { m.may = null; m.vao_luc = null; }); s.dong = false; fire(); return { ok: true }; },
     hk_admin_stats: a => { adm(a.p_pass);
@@ -207,9 +208,9 @@ function render(force) {
   const done = others.filter(so => me?.diem?.[so]).length, openCount = order.filter(so => st.open[so]).length;
   const tabs = order.map((so, i) => {
     const d = me?.diem?.[so], mine = me && me.team === so, op = !!st.open[so];
-    const lbl = mine ? 'Team bạn' : d ? `✓ ${total(d)}` : op ? (st.dong ? 'Đã đóng' : 'Chấm') : `Lượt ${i + 1}`;
-    return `<button type="button" role="tab" class="bc-tab${tab === so ? ' is-on' : ''}${op ? ' is-open' : ''}${d ? ' is-done' : ''}${mine ? ' is-mine' : ''}" data-tab="${so}" aria-selected="${tab === so}">
-      <b>${pad(so)}</b><span>${lbl}</span></button>`;
+    const lbl = mine ? 'Team bạn' : d ? `✓ ${total(d)}` : op ? (st.dong ? 'Đã đóng' : 'Chấm ngay') : 'Chờ';
+    return `<button type="button" role="tab" class="bc-tab${tab === so ? ' is-on' : ''}${op ? ' is-open' : ''}${d ? ' is-done' : ''}${mine ? ' is-mine' : ''}" data-tab="${so}" aria-selected="${tab === so}" aria-label="Ca ${i + 1}, Team ${pad(so)} ${esc(area(so))}">
+      <small>Ca ${i + 1}</small><b>${pad(so)} <em>${esc(area(so))}</em></b><span>${lbl}</span></button>`;
   }).join('');
   const head = me
     ? `<div class="bc-me"><span class="bc-me__av">${esc(givenName(me.ten).slice(0, 2).toUpperCase())}</span><div><b>${esc(me.ten)}</b><span>${me.team === BGK ? 'Ban giám khảo' : `Team ${pad(me.team)} · ${esc(area(me.team))}`}</span></div>
@@ -223,9 +224,9 @@ function render(force) {
 }
 function panel(so) {
   const area = teams.find(t => t.so === so)?.mang || '';
-  const title = `<div class="bc-panel__h"><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
+  const title = `<div class="bc-panel__h"><small>Ca ${order.indexOf(so) + 1}</small><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
   if (me && me.team === so) return `${title}<p class="bc-note">Đây là Team của bạn. Bạn chấm các Team còn lại nhé.</p>`;
-  if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (lượt ${order.indexOf(so) + 1}).</p>`;
+  if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (ca ${order.indexOf(so) + 1}).</p>`;
   const d = myScore(so) || {}, can = canScore(so);
   const rows = crit.map(c => `<fieldset class="bc-crit"${can ? '' : ' disabled'}>
       <legend><b>${esc(c.ten)}</b> <small>${c.w}%</small><span>${esc(c.q || '')}</span></legend>
@@ -298,7 +299,7 @@ async function adminRefresh() {
   if (!adm?.pass) return;
   try { adm.stats = await api.rpc('hk_admin_stats', { p_pass: adm.pass }); adm.err = ''; }
   catch (e) { if (/mật khẩu/i.test(e.message)) { adm.pass = null; write(PASS_KEY, null, sessionStorage); } adm.err = e.message; }
-  if (!adm.el.contains(document.activeElement) || document.activeElement === document.body) drawAdmin();
+  if (!adm.unlock && (!adm.el.contains(document.activeElement) || document.activeElement === document.body)) drawAdmin();
 }
 function drawAdmin() {
   if (!adm) return;
@@ -315,12 +316,15 @@ function drawAdmin() {
   const people = ppl.map(m => `<tr><td>${m.team === BGK ? 'BGK' : `Team ${pad(m.team)}`}</td><td>${esc(m.ten)}</td>
     <td>${m.so_team ? `<span class="bc-tag ok">Đã chấm ${m.so_team} Team</span>` : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
     <td>${m.vao_luc ? hm(m.vao_luc) : '—'}</td>
-    <td class="num">${m.vao_luc ? `<button type="button" class="bc-unlock" data-a="unlock" data-id="${m.id}" data-ten="${esc(m.ten)}">Gỡ khóa</button>` : ''}</td></tr>`).join('');
+    <td class="num">${!m.vao_luc ? '' : adm.unlock === m.id
+      ? `<div class="bc-unl"><label><input type="checkbox" data-a="keep" ${adm.keep ? 'checked' : ''}> Giữ điểm đã chấm (chỉ đổi máy)</label>
+         <div><button type="button" class="bc-f" data-a="unlock-no">Hủy</button><button type="button" class="bc-unlock" data-a="unlock-ok" data-id="${m.id}">Gỡ khóa</button></div></div>`
+      : `<button type="button" class="bc-unlock" data-a="unlock" data-id="${m.id}">Gỡ khóa</button>`}</td></tr>`).join('');
   const f = (k, t) => `<button type="button" class="bc-f ${adminFilter === k ? 'on' : ''}" data-a="filter" data-f="${k}">${t}</button>`;
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
     <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
     <div class="bc-adm__body">
-      <div><table class="bc-adm__t"><thead><tr><th>Lượt</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
+      <div><table class="bc-adm__t"><thead><tr><th>Ca</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="bc-ppl__n">Điểm một phiếu = ${crit.map(c => `${c.w}% ${c.ten.toLowerCase()}`).join(' + ')}. Chỉ BTC thấy bảng này.</p></div>
       <div class="bc-adm__side">
         <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Sau khi đóng, điểm của mọi người được chốt.</p>
@@ -331,7 +335,7 @@ function drawAdmin() {
     </div>
     <section class="bc-ppl">
       <div class="bc-ppl__h"><h3>Người tham gia</h3><div class="bc-fs">${f('all', 'Tất cả')}${f('chua_vao', 'Chưa vào')}${f('chua_cham', 'Đã vào, chưa chấm')}</div></div>
-      <p class="bc-ppl__n">Gỡ khóa khi ai đó chọn nhầm tên hoặc đổi máy. Điểm người đó đã chấm sẽ không còn được tính, họ chọn lại tên và chấm lại.</p>
+      <p class="bc-ppl__n">Gỡ khóa khi ai đó đổi máy hoặc bị chọn nhầm tên. Đổi máy: giữ tick "Giữ điểm đã chấm". Bị người khác chọn nhầm hoặc mạo danh: bỏ tick để xóa điểm đã chấm dưới tên đó.</p>
       <table class="bc-adm__t"><thead><tr><th>Nhóm</th><th>Họ tên</th><th>Trạng thái</th><th>Vào lúc</th><th></th></tr></thead><tbody>${people || '<tr><td colspan="5">Không có ai.</td></tr>'}</tbody></table>
     </section></div>`;
 }
@@ -344,11 +348,14 @@ async function onAdminClick(e) {
   const a = b.dataset.a, P = adm.pass;
   if (a === 'close') return closeAdmin();
   if (a === 'filter') { adminFilter = b.dataset.f; return drawAdmin(); }
+  if (a === 'unlock') { adm.unlock = +b.dataset.id; adm.keep = true; return drawAdmin(); }
+  if (a === 'unlock-no') { adm.unlock = null; return drawAdmin(); }
+  if (a === 'keep') { adm.keep = b.checked; return; }
   b.disabled = true;
   try {
     if (a === 'team') { const so = +b.dataset.team; await api.rpc('hk_admin_set_team', { p_pass: P, p_team: so, p_mo: !(adm.stats?.doi || []).find(d => d.team === so)?.mo }); }
     if (a === 'dong') { if (!st.dong && !confirm('Đóng chấm điểm? Điểm sẽ được chốt.')) { b.disabled = false; return; } await api.rpc('hk_admin_set', { p_pass: P, p_dong: !st.dong, p_cong_bo: null }); }
-    if (a === 'unlock') { if (!confirm(`Gỡ khóa ${b.dataset.ten}? Điểm người này đã chấm sẽ không còn được tính.`)) { b.disabled = false; return; } await api.rpc('hk_admin_unlock', { p_pass: P, p_member: +b.dataset.id }); }
+    if (a === 'unlock-ok') { await api.rpc('hk_admin_unlock2', { p_pass: P, p_member: +b.dataset.id, p_giu_diem: !!adm.keep }); adm.unlock = null; }
     if (a === 'reset') { if (prompt('Làm lại từ đầu: bỏ toàn bộ điểm và gỡ khóa tên trên mọi máy. Gõ LAMLAI để xác nhận.') !== 'LAMLAI') { b.disabled = false; return; } await api.rpc('hk_admin_reset', { p_pass: P }); }
   } catch (err2) { adm.err = err2.message; }
   await refresh(); drawAdmin();
