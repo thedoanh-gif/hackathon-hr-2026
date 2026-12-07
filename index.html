@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/challenge.css?v=20261201e">
 <link rel="stylesheet" href="css/tieu-chi.css?v=20261207b">
 <link rel="stylesheet" href="css/vinh-danh.css?v=20261207d">
+<link rel="stylesheet" href="css/binh-chon.css?v=20261207">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -32,6 +33,7 @@
       <a href="#lo-trinh">Lộ trình</a>
       <a href="#cac-doi">Các Team</a>
       <a href="#tieu-chi">Tiêu chí</a>
+      <a href="#binh-chon">Bình chọn</a>
       <a href="#xep-hang">Xếp hạng</a>
       <a href="#cap-nhat">Nhật ký</a>
       <a href="#hr-day">HR Day</a>
@@ -290,6 +292,20 @@
     </div>
   </section>
 
+  <!-- 5a · BÌNH CHỌN -->
+  <section class="sec sec--vote" id="binh-chon" data-ground="dark">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv">Bình chọn · 40% điểm chung cuộc</p>
+          <h2 class="h2 rv">Team nào làm bạn <mark class="hl">ấn tượng nhất?</mark></h2>
+        </div>
+        <p class="sub rv">Team nào trình bày xong sẽ được mở. Chạm để bầu, đổi phiếu được cho tới khi Ban tổ chức đóng bình chọn.</p>
+      </header>
+      <div id="bc-app"></div>
+    </div>
+  </section>
+
   <!-- 5b · BẢNG XẾP HẠNG -->
   <section class="sec sec--rank" id="xep-hang" data-ground="dark">
     <div class="wrap">
@@ -392,5 +408,6 @@
 <script type="module" src="js/challenge.js?v=20261201e"></script>
 <script type="module" src="js/video.js?v=20261207"></script>
 <script type="module" src="js/vinh-danh.js?v=20261207"></script>
+<script type="module" src="js/binh-chon.js?v=20261207"></script>
 </body>
 </html>

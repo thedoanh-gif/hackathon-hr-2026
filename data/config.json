@@ -29,5 +29,19 @@
   "chi_xem": true,
   "loi_nhan_binh_chon": "Bình chọn Team được yêu thích nhất sẽ mở sau HR Day trên kênh do Ban tổ chức thông báo.",
   "bi_mat_binh_chon": true,
-  "bat_mi": "tuần sau"
+  "bat_mi": "tuần sau",
+  "_supabase_huong_dan": "Bình chọn HR Day chạy qua Supabase: dán Project URL và khóa anon public (được phép công khai). Thứ tự trình bày = thứ tự mở bình chọn. BTC điều khiển tại đường link …#btc-binh-chon.",
+  "supabase_url": "https://dbblpkxchhexlwhzhycu.supabase.co",
+  "supabase_anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRiYmxwa3hjaGhleGx3aHpoeWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjQwNzgsImV4cCI6MjExMjIwMDA3OH0.0a_TSB_qKI0f3XTcRINZ5Z3zhM1dCUzAM2PYluaEcX0",
+  "thu_tu_trinh_bay": [
+    2,
+    1,
+    6,
+    3,
+    5,
+    4,
+    8,
+    9,
+    7
+  ]
 }
