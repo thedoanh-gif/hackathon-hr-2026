@@ -112,7 +112,7 @@ function renderRoad() {
     shown = true;
   };
   let shown = false;
-  $('#road-bar').onclick = e => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i === sel && sel !== cur ? cur : +b.dataset.i); };
+  $('#road-bar').onclick = e => { const h = e.target.closest('[data-href]'); if (h) { location.hash = h.dataset.href; return; } const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i === sel && sel !== cur ? cur : +b.dataset.i); };
   back.onclick = () => show(cur);
   document.addEventListener('click', e => { if (sel !== cur && !e.target.closest('#road-bar, #road, #road-back')) show(cur); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel !== cur) show(cur); });
@@ -149,20 +149,18 @@ function gantt(lo_trinh, hrDay, gf, cur) {
   lo_trinh.forEach((s, i) => {
     const g = stageOf(s.giai_doan), st = i < cur ? 'is-past' : i === cur ? 'is-cur' : '';
     const p = i === cur ? prog(s) : i < cur ? 1 : 0;
+    // hoạt động bắt đầu trong tuần này: box thứ hai ngay dưới box giai đoạn, cùng dòng tuần
+    const evs = events().filter(e => parseDay(e.tu) >= parseDay(s.tu) && parseDay(e.tu).getTime() <= parseDay(s.den).getTime() + 2 * DAY);
+    const evHTML = evs.map(e => {
+      const past = today > parseDay(e.ket_qua || e.den), live = today >= parseDay(e.tu) && today <= parseDay(e.den);
+      const days = Math.round((parseDay(e.den) - parseDay(e.tu)) / DAY) + 1, near = !!e.ket_qua || pos(e.tu) + len(e.tu, e.den) > 80;
+      const name = esc(e.phu || e.ten);
+      const out = days < 6 ? `<b class="g-evlab" style="${near ? `right:calc(${pc(100 - pos(e.tu))} + 6px)` : `left:calc(${pc(pos(e.tu) + len(e.tu, e.den))} + 6px)`}">${name}</b>` : '';
+      const kq = e.ket_qua ? `<i class="g-ms g-ms--ev" style="left:${pc(pos(e.ket_qua) + 0.5 / total * 100)}"><em>${fmt(e.ket_qua)} · Kết quả</em></i>` : '';
+      return `<span class="g-ev${past ? ' is-past' : ''}${live ? ' is-live' : ''}" data-href="${esc(e.link || '#lo-trinh')}" title="${esc(e.ten)} · ${fmt(e.tu)} – ${fmt(e.den)}" style="left:${pc(pos(e.tu))};width:${pc(len(e.tu, e.den))}">${days >= 6 ? `<em>${name}</em>` : ''}</span>${out}${kq}`;
+    }).join('');
     rows.push(row(i, 'Tuần ' + s.tuan, `${fmt(s.tu)} – ${fmt(s.den)}`,
-      `<i class="g-bar" style="left:${pc(pos(s.tu))};width:${pc(len(s.tu, s.den))};--c:${deep(g.mau)};--p:${p.toFixed(3)}" title="${esc(s.tieu_de)}"><em>${esc(g.ten)}</em></i>${s.tag ? `<b class="g-tag" style="left:calc(${pc(pos(s.tu) + len(s.tu, s.den))} + 8px)">${esc(s.tag)}</b>` : ''}`, st));
-  });
-  const evs = events();
-  if (evs.length) rows.push('<div class="g-sep"><span class="g-lab">Hoạt động</span><span class="g-track"></span></div>');
-  evs.forEach(e => {
-    const days = Math.round((parseDay(e.den) - parseDay(e.tu)) / DAY) + 1, past = today > parseDay(e.ket_qua || e.den), live = today >= parseDay(e.tu) && today <= parseDay(e.den);
-    const near = !!e.ket_qua || pos(e.tu) + len(e.tu, e.den) > 80; // có mốc kết quả bên phải, hoặc sát cuối trục: ghi nhãn bên trái thanh
-    const lab = days >= 6 ? `<em>${esc(e.phu || e.ten)}</em>` : '';
-    const out = days < 6 ? `<b class="g-evlab${near ? ' is-left' : ''}" style="${near ? `right:calc(${pc(100 - pos(e.tu))} + 8px)` : `left:calc(${pc(pos(e.tu) + len(e.tu, e.den))} + 8px)`}">${esc(e.phu || e.ten)}</b>` : '';
-    const kq = e.ket_qua ? `<i class="g-ms g-ms--ev" style="left:${pc(pos(e.ket_qua) + 0.5 / total * 100)}" title="Công bố kết quả"><em>${fmt(e.ket_qua)} · Kết quả</em></i>` : '';
-    rows.push(`<a class="g-row g-row--ev${past ? ' is-past' : ''}${live ? ' is-live' : ''}" href="${esc(e.link || '#lo-trinh')}" aria-label="${esc(e.ten)}, ${fmt(e.tu)} – ${fmt(e.den)}">
-      <span class="g-lab"><b>${esc(e.ten)}</b><small>${days > 1 ? `${fmt(e.tu)} – ${fmt(e.den)}` : fmt(e.tu)}</small></span>
-      <span class="g-track"><i class="g-ev" style="left:${pc(pos(e.tu))};width:${pc(len(e.tu, e.den))}">${lab}</i>${out}${kq}</span></a>`);
+      `<i class="g-bar" style="left:${pc(pos(s.tu))};width:${pc(len(s.tu, s.den))};--c:${deep(g.mau)};--p:${p.toFixed(3)}" title="${esc(s.tieu_de)}"><em>${esc(g.ten)}</em></i>${evHTML}`, st + (evs.length ? ' has-ev' : '')));
   });
   const fin = lo_trinh.length;
   rows.push(row(fin, 'HR Day', fmt(hrDay),
