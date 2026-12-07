@@ -107,3 +107,33 @@
 .bc-unl{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:13px;text-align:left}
 .bc-unl label{display:flex;align-items:center;gap:8px;cursor:pointer}.bc-unl input{width:18px;height:18px;accent-color:var(--primary-deep)}
 .bc-unl div{display:flex;gap:6px}.bc-unl .bc-f{height:34px}
+/* Thanh kéo điểm 1–10 */
+.bc-sl{display:flex;align-items:center;gap:14px}
+.bc-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;background:transparent;cursor:pointer;touch-action:pan-y;margin:0}
+.bc-range::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#B88A2D 0 var(--p),rgba(255,255,255,.16) var(--p) 100%)}
+.bc-range::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.16)}
+.bc-range::-moz-range-progress{height:8px;border-radius:99px;background:#B88A2D}
+.bc-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #B88A2D;box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .15s}
+.bc-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #B88A2D;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.bc-range:active::-webkit-slider-thumb{transform:scale(1.12)}
+.bc-range:focus-visible{outline:none}.bc-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(235,217,174,.45)}
+.bc-range.is-unset::-webkit-slider-runnable-track{background:rgba(255,255,255,.16)}
+.bc-range.is-unset::-moz-range-progress{background:transparent}
+.bc-range.is-unset::-webkit-slider-thumb{background:#2A3F60;border-color:rgba(255,255,255,.5)}
+.bc-range.is-unset::-moz-range-thumb{background:#2A3F60;border-color:rgba(255,255,255,.5)}
+.bc-range:disabled{cursor:not-allowed;opacity:.5}
+.bc-val{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;background:rgba(184,138,45,.18);color:#EBD9AE;font-variant-numeric:tabular-nums}
+.bc-ticks{display:flex;justify-content:space-between;margin:-4px 58px 0 0;padding:0 14px;font-size:11px;color:rgba(255,255,255,.45)}
+.bc-ticks span{width:0;display:flex;justify-content:center}
+/* Nút quản trị trên menu (chỉ admin) */
+.bc-admbtn{white-space:nowrap;background:transparent;color:inherit;border:1px solid rgba(235,217,174,.55);margin-right:8px}
+.bc-admbtn:hover{background:rgba(235,217,174,.12)}
+/* Ô mật khẩu quản trị trong hộp chọn tên */
+.bc-modal input[type=password]{height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0F1C30;color:#fff;padding:0 12px;font:inherit;font-size:16px}
+.bc-modal label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:rgba(255,255,255,.8)}
+/* Bảng điều khiển gắn trong trang quản trị */
+.bc-adm--in{position:static;inset:auto;z-index:auto;background:transparent;overflow:visible}
+.bc-adm--in .bc-adm__in{padding:0;max-width:none}
+@media (max-width:640px){.bc-ticks{display:none}.bc-val{flex-basis:40px;height:40px;font-size:20px}}
+.nav__links a,.nav__in .btn{white-space:nowrap}
+.nav__in:has(.bc-admbtn:not([hidden])) .nav__links{gap:18px}

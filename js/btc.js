@@ -5,12 +5,14 @@ import { sharedGet, sharedPut, sharedList, sharedDelete, storageInfo } from './s
 import { publishPanel } from './github.js';
 import { compute, tallyVotes, tokens, slug, norm } from './scoring.js';
 
-let C, cfg, members, tab = 'tien-do';
+let C, cfg, members, tab = 'tien-do', tabSet = false;
 const pad = n => String(n).padStart(2, '0');
 // băm FNV-1a: chỉ để không lưu mật khẩu dạng chữ thường (khoá giao diện, không phải bảo mật máy chủ)
 export const hash = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const ss = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} }, del: k => { try { sessionStorage.removeItem(k); } catch {} } };
-const unlocked = () => ss.get('hk_btc') === cfg.mat_khau_btc;
+const BC_KEY = 'hk_binh_chon_btc'; // mật khẩu quản trị bình chọn (Supabase), lưu khi Nguyễn Thế Doanh đăng nhập
+const bcPass = () => { try { return localStorage.getItem(BC_KEY); } catch { return null; } };
+const unlocked = () => ss.get('hk_btc') === cfg.mat_khau_btc || !!bcPass();
 const IDEA = [['chua_chot', 'Đang tìm ý tưởng'], ['da_chot', 'Đã chốt ý tưởng'], ['dang_lam', 'Đang dựng sản phẩm'], ['hoan_thanh', 'Sẵn sàng demo']];
 
 let warned = false;
@@ -21,6 +23,8 @@ export async function openAdmin(ctx) {
   cfg = { ...(C.state.config || {}), ...(await sharedGet('config') || {}) };
   const root = C.$('#admin');
   root.hidden = false;
+  if (!tabSet && bcPass() && ss.get('hk_btc') !== cfg.mat_khau_btc) tab = 'binh-chon-qt'; // vào từ nút Quản trị: mở thẳng tab Bình chọn
+  tabSet = true;
   if (!unlocked()) return gate(root);
   shell(root);
 }
@@ -52,7 +56,7 @@ function shell(root) {
       <nav class="adm__nav" aria-label="Mục quản trị">${TABS.map(([k, l, d]) => `<button type="button" data-tab="${k}" aria-current="${k === tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('')}</nav>
       <main class="adm__main"><p class="adm__mode" id="adm-mode"></p><h1 class="adm__h1" id="adm-title"></h1><div id="hub-body"></div></main>
     </div>`;
-  root.querySelector('#btc-lock').onclick = () => { ss.del('hk_btc'); gate(root); };
+  root.querySelector('#btc-lock').onclick = () => { ss.del('hk_btc'); try { localStorage.removeItem(BC_KEY); } catch {} gate(root); };
   storageInfo().then(i => {
     const el = root.querySelector('#adm-mode'); if (!el) return;
     el.className = 'adm__mode ' + (i.shared ? (i.canEdit === false ? 'is-ro' : 'is-shared') : 'is-local');
@@ -64,6 +68,7 @@ function shell(root) {
 async function draw() {
   const body = C.$('#hub-body');
   C.$('#adm-title').textContent = TABS.find(t => t[0] === tab)[1];
+  const mode = C.$('#adm-mode'); if (mode) mode.hidden = tab === 'binh-chon-qt' && !!window.hkBinhChon; // bình chọn lưu trên máy chủ, không theo chế độ lưu này
   body.innerHTML = '<p class="muted">Đang tải…</p>';
   ({ 'github': b => publishPanel(b, { cfg, C }), 'noi-dung': tabContent, 'tien-do': tabProgress, 'cham': tabScore, 'ket-qua': tabResult, 'binh-chon-qt': tabVotes, 'cong-bo': tabPublish })[tab](body);
   scrollTo({ top: 0 });
@@ -179,6 +184,7 @@ async function tabResult(body) {
 }
 
 async function tabVotes(body) {
+  if (window.hkBinhChon) return window.hkBinhChon.mountAdmin(body); // chấm điểm HR Day (Supabase)
   const votes = (await sharedList('vote:')).map(x => x.value).filter(Boolean);
   const t = tallyVotes(votes, members, C.state.teams.map(x => x.so), cfg.chi_thanh_vien_binh_chon !== false);
   const max = Math.max(1, ...t.doi.map(d => d.phieu));
