@@ -60,9 +60,10 @@ function supabaseApi(url, key) {
 function demoApi() { // dữ liệu giả để xem thử
   const mem = [{ id: 100, ten: 'Giám khảo Một', team: 0 }, { id: 101, ten: 'Giám khảo Hai', team: 0 }, { id: 200, ten: 'Nguyễn Thế Doanh', team: 6, admin: true }]; let id = 1;
   for (let t = 1; t <= 9; t++) ['Nguyễn Văn An', 'Trần Thị Bình', 'Lê Văn Cường'].forEach(n => mem.push({ id: id++, ten: `${n} ${t}`, team: t }));
+  mem.find(m => m.id === 4).pw = '1234'; // demo: 'Nguyễn Văn An 2' dùng mật khẩu 1234
   const open = { 2: true, 1: true, 6: true }, s = { dong: false }, sc = {};
   const who = (i, k) => { const m = mem.find(x => x.id === +i); if (!m) throw new Error('Không tìm thấy tên này.');
-    if (m.admin) { if ((m.adminMay || []).includes(k)) return m; throw new Error('Tên này cần mật khẩu quản trị.'); }
+    if (m.admin || m.pw) { if ((m.adminMay || []).includes(k)) return m; throw new Error(m.admin ? 'Tên này cần mật khẩu quản trị.' : 'Tên này cần mật khẩu. Hãy đăng nhập lại.'); }
     if (m.may === k) return m; if (m.may) throw new Error('Tên này đã được chọn trên một máy khác. Nếu đó không phải bạn, hãy báo Ban tổ chức để gỡ khóa.');
     const o = mem.find(x => x.may === k); if (o) throw new Error(`Máy này đã chọn tên ${o.ten}. Mỗi máy chỉ dùng một tên.`);
     m.may = k; m.vao_luc = new Date().toISOString(); return m; };
@@ -72,6 +73,10 @@ function demoApi() { // dữ liệu giả để xem thử
   const tb = (t, bgk) => { const v = Object.entries(sc).filter(([k]) => +k.split('|')[1] === t && (mem.find(m => m.id === +k.split('|')[0]).team === 0) === bgk).map(([, x]) => x.tac_dong * .35 + x.kha_thi * .35 + x.trinh_bay * .3); return [v.length, v.length ? Math.round(v.reduce((a, b) => a + b) / v.length * 100) / 100 : null]; };
   const F = {
     hk_list_members2: () => mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, da_chon: !!m.may })),
+    hk_list_members3: () => mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, da_chon: !!m.may && !m.pw, co_mk: !!(m.pw || m.admin) })),
+    hk_pw_login: a => { const m = mem.find(x => x.id === a.p_member); if (!m?.pw) throw new Error('Tên này chưa có mật khẩu.'); if (a.p_pw !== m.pw) throw new Error('Mật khẩu chưa đúng.');
+      mem.forEach(x => { if (x.may === a.p_may) x.may = null; }); m.adminMay = (m.adminMay || []).concat(a.p_may); m.vao_luc = m.vao_luc || new Date().toISOString(); return { ok: true, id: m.id, ten: m.ten, team: m.team }; },
+    hk_logout: a => { mem.forEach(x => { x.adminMay = (x.adminMay || []).filter(k => k !== a.p_may); }); return { ok: true }; },
     hk_whoami: a => { const m = mem.find(x => x.may === a.p_may || (x.adminMay || []).includes(a.p_may)); return m ? { id: m.id, ten: m.ten, team: m.team, la_admin: !!m.admin, diem: mine(m) } : null; },
     hk_admin_login: a => { adm(a.p_pass); const m = mem.find(x => x.id === a.p_member); m.adminMay = (m.adminMay || []).concat(a.p_may); return { ok: true, id: m.id, ten: m.ten, team: m.team }; },
     hk_login: a => { const m = who(a.p_member, a.p_ma); return { ok: true, id: m.id, ten: m.ten, team: m.team }; },
@@ -104,7 +109,7 @@ async function init() {
   else { box.innerHTML = `<p class="bc-wait">Chấm điểm mở tại HR Day 15/12.</p>`; return; }
   me = read(ME_KEY);
   bindAdmin();
-  try { members = await api.rpc('hk_list_members2'); }
+  try { members = await listMembers(); }
   catch (e) { box.innerHTML = `<p class="bc-wait">${esc(e.message)}</p>`; return; }
   try { st = await api.state(); } catch {}
   try { me = await api.rpc('hk_whoami', { p_may: may() }); } catch {}
@@ -127,6 +132,8 @@ async function refresh() {
 }
 
 /* ---------- Hộp "Bạn là ai?" khi mở trang ---------- */
+const listMembers = () => api.rpc('hk_list_members3').catch(() => api.rpc('hk_list_members2'));
+const hasPw = id => !!members.find(x => x.id === id)?.co_mk;
 function maybeAsk() { if (!me && !read(SKIP_KEY) && !isAdminPage() && !modal) openModal(); }
 async function openModal() {
   modal = { step: 'chon', pick: null, err: '', busy: false };
@@ -134,7 +141,7 @@ async function openModal() {
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bc-m-t');
   document.body.appendChild(el); el.addEventListener('click', onModal); el.addEventListener('change', onModal); el.addEventListener('submit', onModal);
   drawModal();
-  api.rpc('hk_list_members2').then(x => { members = x; if (modal?.step === 'chon' && !el.contains(document.activeElement)) drawModal(); }).catch(() => {});
+  listMembers().then(x => { members = x; if (modal?.step === 'chon' && !el.contains(document.activeElement)) drawModal(); }).catch(() => {});
 }
 function closeModal() { $('#bc-modal')?.remove(); modal = null; }
 function nameOptions() {
@@ -167,11 +174,14 @@ function drawModal() {
         ${m?.ten === adminName
           ? `<p class="bc-modal__txt">Tên quản trị viên: nhập mật khẩu để đăng nhập. Bạn đăng nhập được trên nhiều máy bằng mật khẩu này.</p>
              <input type="password" id="bc-apw" class="bc-modal__in" placeholder="Mật khẩu quản trị" autocomplete="current-password" required>`
+          : m?.co_mk
+          ? `<p class="bc-modal__txt">Nhập <b>mật khẩu</b> Ban tổ chức đã gửi qua email. Bạn đăng nhập được trên nhiều máy (điện thoại, máy tính) bằng mật khẩu này.</p>
+             <input type="password" id="bc-pw" class="bc-modal__in" placeholder="Mật khẩu" autocomplete="current-password" required>`
           : `<p class="bc-modal__txt">Tên này sẽ được <b>đăng nhập và ghi nhớ trên máy của bạn</b>, dùng để chấm điểm trong HR Hackathon. Mỗi máy chỉ dùng một tên, và tên này sẽ không đăng nhập được trên máy khác.</p>`}
         <div class="bc-modal__act"><button class="btn" type="button" data-m="back">Chọn lại</button><button class="btn btn--gold" type="submit"${modal.busy ? ' disabled' : ''}>${modal.busy ? 'Đang xác nhận…' : 'Xác nhận'}</button></div>
         <p class="bc-msg" role="alert">${esc(modal.err)}</p>
       </form>`;
-  (el.querySelector('select') || el.querySelector('#bc-apw') || el.querySelector('button[type=submit]'))?.focus();
+  (el.querySelector('select') || el.querySelector('#bc-apw') || el.querySelector('#bc-pw') || el.querySelector('button[type=submit]'))?.focus();
 }
 async function onModal(e) {
   const t = e.target;
@@ -188,17 +198,21 @@ async function onModal(e) {
   const apw = $('#bc-apw')?.value || '';
   const isAdm = members.find(x => x.id === modal.pick)?.ten === adminName;
   if (isAdm && !apw) { modal.err = 'Nhập mật khẩu quản trị.'; return drawModal(); }
+  const usePw = !isAdm && hasPw(modal.pick), pw = $('#bc-pw')?.value || '';
+  if (usePw && !pw) { modal.err = 'Nhập mật khẩu của bạn.'; return drawModal(); }
   modal.busy = true; modal.err = ''; drawModal();
   try {
-    const r = isAdm ? await api.rpc('hk_admin_login', { p_pass: apw, p_member: modal.pick, p_may: may() }) : await api.rpc('hk_login', { p_member: modal.pick, p_ma: may() });
+    const r = isAdm ? await api.rpc('hk_admin_login', { p_pass: apw, p_member: modal.pick, p_may: may() })
+      : usePw ? await api.rpc('hk_pw_login', { p_member: modal.pick, p_pw: pw, p_may: may() })
+      : await api.rpc('hk_login', { p_member: modal.pick, p_ma: may() });
     if (isAdm) write(PASS_KEY, apw);
     me = { id: r.id, ten: r.ten, team: r.team, diem: {} };
     try { me = (await api.rpc('hk_whoami', { p_may: may() })) || me; } catch {}
     write(ME_KEY, me); write(SKIP_KEY, null); closeModal(); pickTab(); render(true);
-    toast(`Xin chào ${givenName(me.ten)}! Tên đã được ghi nhớ trên máy này.`);
+    toast(`Xin chào ${givenName(me.ten)}! ${isAdm || usePw ? 'Bạn đã đăng nhập.' : 'Tên đã được ghi nhớ trên máy này.'}`);
   } catch (err) {
     modal.busy = false; modal.err = err.message; if (!/mật khẩu/i.test(err.message)) { modal.step = 'chon'; modal.pick = null; } drawModal();
-    api.rpc('hk_list_members2').then(x => { members = x; if (modal && !$('#bc-modal').contains(document.activeElement)) drawModal(); }).catch(() => {});
+    listMembers().then(x => { members = x; if (modal && !$('#bc-modal').contains(document.activeElement)) drawModal(); }).catch(() => {});
   }
 }
 
@@ -234,7 +248,7 @@ function render(force) {
   }).join('');
   const head = me
     ? `<div class="bc-me"><span class="bc-me__av">${esc(givenName(me.ten).slice(0, 2).toUpperCase())}</span><div><b>${esc(me.ten)}</b><span>${me.team === BGK ? 'Ban giám khảo' : `Team ${pad(me.team)} · ${esc(area(me.team))}`}</span></div>
-       <div class="bc-me__p"><b>${done}/${others.length}</b><span>Team đã chấm</span></div><button type="button" class="bc-link" data-act="wrong">Chọn nhầm tên?</button></div>`
+       <div class="bc-me__p"><b>${done}/${others.length}</b><span>Team đã chấm</span></div>${me.la_admin || hasPw(me.id) ? '<button type="button" class="bc-link" data-act="logout">Đăng xuất</button>' : '<button type="button" class="bc-link" data-act="wrong">Chọn nhầm tên?</button>'}</div>`
     : `<div class="bc-me bc-me--guest"><div><b>Bạn đang xem</b><span>Chọn tên để chấm điểm các Team.</span></div><button type="button" class="btn btn--gold btn--sm" data-act="ask">Chọn tên</button></div>`;
   box.innerHTML = `${head}
     <p class="bc-status">${st.dong ? 'Chấm điểm đã đóng. Cảm ơn bạn đã tham gia.' : openCount ? `Đã mở <b>${openCount}/${order.length}</b> Team · theo thứ tự trình bày` : 'Chưa có Team nào mở. Team nào trình bày xong sẽ được mở để chấm.'}</p>
@@ -281,6 +295,7 @@ function compare() {
 function onClick(e) {
   const a = e.target.closest('[data-act]')?.dataset.act;
   if (a === 'ask') { write(SKIP_KEY, null); return openModal(); }
+  if (a === 'logout') { if (!confirm('Đăng xuất tên này khỏi máy? Điểm đã chấm vẫn được giữ.')) return; api.rpc('hk_logout', { p_may: may() }).catch(() => {}); if (me?.la_admin) write(PASS_KEY, null); me = null; write(ME_KEY, null); tab = null; navAdmin(); render(true); return openModal(); }
   if (a === 'wrong') return toast('Tên đã gắn với máy này. Nếu chọn nhầm, hãy báo Ban tổ chức để gỡ khóa.');
   const tb = e.target.closest('[data-tab]'); if (tb) { tab = +tb.dataset.tab; return render(true); }
   const r = e.target.closest('.bc-range'); if (r && r.classList.contains('is-unset')) onSlide(e, true);
