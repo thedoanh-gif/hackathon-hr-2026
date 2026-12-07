@@ -229,8 +229,8 @@ function render(force) {
   const tabs = order.map((so, i) => {
     const d = me?.diem?.[so], mine = me && me.team === so, op = !!st.open[so];
     const lbl = mine ? 'Team bạn' : d ? `✓ ${total(d)}` : op ? (st.dong ? 'Đã đóng' : 'Chấm ngay') : 'Chờ';
-    return `<button type="button" role="tab" class="bc-tab${tab === so ? ' is-on' : ''}${op ? ' is-open' : ''}${d ? ' is-done' : ''}${mine ? ' is-mine' : ''}" data-tab="${so}" aria-selected="${tab === so}" aria-label="Ca ${i + 1}, Team ${pad(so)} ${esc(area(so))}">
-      <small>Ca ${i + 1}</small><b>${pad(so)} <em>${esc(area(so))}</em></b><span>${lbl}</span></button>`;
+    return `<button type="button" role="tab" class="bc-tab${tab === so ? ' is-on' : ''}${op ? ' is-open' : ''}${d ? ' is-done' : ''}${mine ? ' is-mine' : ''}" data-tab="${so}" aria-selected="${tab === so}" aria-label="Thứ tự ${i + 1}, Team ${pad(so)} ${esc(area(so))}">
+      <b>${pad(so)} <em>${esc(area(so))}</em></b><span>${lbl}</span></button>`;
   }).join('');
   const head = me
     ? `<div class="bc-me"><span class="bc-me__av">${esc(givenName(me.ten).slice(0, 2).toUpperCase())}</span><div><b>${esc(me.ten)}</b><span>${me.team === BGK ? 'Ban giám khảo' : `Team ${pad(me.team)} · ${esc(area(me.team))}`}</span></div>
@@ -244,7 +244,7 @@ function render(force) {
 }
 function panel(so) {
   const area = teams.find(t => t.so === so)?.mang || '';
-  const title = `<div class="bc-panel__h"><small>Ca ${order.indexOf(so) + 1}</small><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
+  const title = `<div class="bc-panel__h"><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
   if (me && me.team === so) return `${title}<p class="bc-note">Đây là Team của bạn. Bạn chấm các Team còn lại nhé.</p>`;
   if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (ca ${order.indexOf(so) + 1}).</p>`;
   const d = myScore(so) || {}, can = canScore(so);
@@ -263,18 +263,20 @@ function sumHtml(so) {
 // Biểu đồ so sánh điểm của chính người chấm giữa các Team
 function compare() {
   const area = so => teams.find(t => t.so === so)?.mang || '';
-  const rows = order.filter(so => me?.team !== so).map(so => {
-    const d = myScore(so), t = total(d), part = d && !t;
+  const best = Math.max(0, ...order.map(so => total(myScore(so)) || 0));
+  const list = order.filter(so => me?.team !== so).map((so, i) => ({ so, i, t: total(myScore(so)) }))
+    .sort((a, b) => (b.t ?? -1) - (a.t ?? -1) || a.i - b.i); // điểm cao lên đầu, chưa chấm giữ thứ tự trình bày
+  const rows = list.map(({ so, t }) => {
+    const d = myScore(so), part = d && !t, top = t && t === best;
     const segs = crit.map(c => `<i style="width:${d?.[c.k] ? d[c.k] * c.w / 10 : 0}%" class="c-${c.k}"></i>`).join('');
     return `<button type="button" class="bc-bar${tab === so ? ' is-on' : ''}${st.open[so] ? '' : ' is-wait'}" data-tab="${so}">
       <span class="bc-bar__n">${pad(so)}</span><span class="bc-bar__a">${esc(area(so))}</span>
-      <span class="bc-bar__track">${segs}</span><span class="bc-bar__v">${t ?? (part ? '…' : '—')}</span></button>`;
+      <span class="bc-bar__track">${segs}</span><span class="bc-bar__v">${t ?? (part ? '…' : '—')}</span><span class="bc-bar__s" aria-label="${top ? 'Điểm cao nhất' : ''}">${top ? '★' : ''}</span></button>`;
   }).join('');
-  const best = Math.max(0, ...order.map(so => total(myScore(so)) || 0));
   return `<p class="bc-cmp__t">Điểm bạn đã chấm</p>
     <div class="bc-cmp__l">${crit.map(c => `<span><i class="c-${c.k}"></i>${esc({ tac_dong: 'Tác động', kha_thi: 'Khả thi', trinh_bay: 'Trình bày' }[c.k] || c.ten)}</span>`).join('')}</div>
     <div class="bc-cmp__rows">${rows}</div>
-    <p class="bc-cmp__n">${best ? 'Thanh càng dài, điểm càng cao. Chạm vào một Team để xem lại hoặc sửa.' : 'Chấm xong Team nào, thanh điểm của Team đó hiện ở đây để bạn so sánh.'}</p>`;
+    <p class="bc-cmp__n">${best ? 'Xếp từ cao xuống thấp, ★ là Team bạn chấm cao nhất. Chạm vào một Team để xem lại hoặc sửa.' : 'Chấm xong Team nào, thanh điểm của Team đó hiện ở đây để bạn so sánh.'}</p>`;
 }
 function onClick(e) {
   const a = e.target.closest('[data-act]')?.dataset.act;
@@ -367,7 +369,7 @@ function drawAdmin() {
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
     <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
     <div class="bc-adm__body">
-      <div><table class="bc-adm__t"><thead><tr><th>Ca</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
+      <div><table class="bc-adm__t"><thead><tr><th>TT</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="bc-ppl__n">Điểm một phiếu = ${crit.map(c => `${c.w}% ${c.ten.toLowerCase()}`).join(' + ')}. Chỉ BTC thấy bảng này.</p></div>
       <div class="bc-adm__side">
         <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Sau khi đóng, điểm của mọi người được chốt.</p>
