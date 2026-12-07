@@ -1,39 +1,39 @@
 {
   "_ghi_chu": "Do trang quản trị tạo khi BTC bấm \"Đăng lên GitHub\". Không sửa tay.",
-  "cap_nhat_luc": "2026-11-17T03:04:37.692Z",
+  "cap_nhat_luc": "2026-12-07T02:33:32.555Z",
   "team_progress": {
     "1": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Tạ Thu Hà",
       "ten_nhom": null
     },
     "2": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Hoàng Thị Thúy Là",
       "ten_nhom": null
     },
     "3": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Đinh Thị Sỹ",
       "ten_nhom": null
     },
     "4": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Phạm Hà Giang",
       "ten_nhom": null
     },
     "5": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Phạm Công Khiêm",
       "ten_nhom": null
     },
     "6": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "chua_chot",
       "doi_truong": "Bùi Thị Thân",
       "ten_nhom": null
@@ -45,13 +45,13 @@
       "ten_nhom": null
     },
     "8": {
-      "tien_do": "thong_nhat",
-      "trang_thai_y_tuong": "chua_chot",
+      "tien_do": "trinh_bay",
+      "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Trần Quốc Toản",
       "ten_nhom": null
     },
     "9": {
-      "tien_do": "thong_nhat",
+      "tien_do": "dung_thu",
       "trang_thai_y_tuong": "da_chot",
       "doi_truong": "Dương Thành Trung",
       "ten_nhom": null
