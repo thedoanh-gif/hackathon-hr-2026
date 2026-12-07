@@ -17,6 +17,7 @@ let status = 'loading'; // loading | ready | off
 let me = null, mine = null, loadedAt = 0, openTeam = 0;
 let idError = '', picked = '', guestName = '', typedCode = '', checking = false, skipped = false;
 let sent = { doan: {}, an_tuong: 0, du_doan: 0 }, syncing = '', modal = null, vote = null;
+let winTeam = 0;      // Team thắng Challenge #2 (data/challenge.json > challenge2.ket_qua.team_thang)
 
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -265,16 +266,16 @@ function renderGrid() {
   const grid = $('#chal-grid'); if (!grid) return;
   const have = teams.filter(t => videoOf(t.so));
   $('#chal-count').textContent = `${have.length}/${teams.length} Team đã nộp`;
-  const html = [...teams].sort((a, b) => !!videoOf(b.so) - !!videoOf(a.so) || a.so - b.so).map(t => {
+  const html = [...teams].sort((a, b) => !!videoOf(b.so) - !!videoOf(a.so) || (b.so === winTeam) - (a.so === winTeam) || a.so - b.so).map(t => {
     const m = videoOf(t.so), label = `<span class="chal__team"><b>Team ${pad(t.so)}</b>${esc(t.mang)}</span>`;
     if (!m) return `<div class="chal__tile is-wait">${label}<span class="chal__wait">Đang chờ video</span></div>`;
-    const liked = mine?.an_tuong === t.so;
-    return `<article class="chal__tile chal__tile--v${liked ? ' is-liked' : ''}">
+    const liked = mine?.an_tuong === t.so, win = t.so === winTeam;
+    return `<article class="chal__tile chal__tile--v${liked ? ' is-liked' : ''}${win ? ' is-win' : ''}">
       <button type="button" class="chal__open" data-tv-open="${t.so}" aria-label="Xem video Team ${pad(t.so)}">
       <span class="chal__thumb">${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="chal__big">${pad(t.so)}</span>
       <span class="chal__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
-      ${liked ? '<span class="chal__star" aria-hidden="true">★</span>' : ''}</span>
-      ${label}</button>
+      ${liked ? '<span class="chal__star" aria-hidden="true">★</span>' : ''}${win ? '<span class="chal__win">🏆 Video ấn tượng nhất</span>' : ''}</span>
+      ${label}</button>${win ? '<a class="chal__winlink" href="#vinh-danh">Xem vinh danh Challenge #2 →</a>' : ''}
       <div class="chal__foot">${tileStatus(t.so)}${likeButton(t.so)}</div></article>`;
   }).join('');
   if (grid.dataset.html === html) return;
@@ -424,6 +425,7 @@ function bind() {
   try { teams = (await load('data/teams.json')).doi || []; } catch (err) { console.warn('[video]', err); return; }
   try { ch = await load('data/challenge.json'); } catch {}
   setupC2(ch.challenge2);
+  winTeam = +ch.challenge2?.ket_qua?.team_thang || 0;
   try { cfg = await load('data/config.json'); } catch {}
   members = teams.flatMap(t => t.thanh_vien.map(m => ({ ten: m.ten, don_vi: m.don_vi, team: t.so })));
   fallback = new Map((ch.videos || []).map(v => [+v.team, v])); // dự phòng: link ghi thẳng trong data/challenge.json
