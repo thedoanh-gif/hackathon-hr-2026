@@ -477,15 +477,15 @@ function openViewer(t) {
 }
 
 /* ---------- hiệu ứng theo cuộn ---------- */
-const GROUNDS = { dark: { dark: [11, 21, 38], light: [238, 243, 249] }, bright: { dark: [35, 82, 150], light: [250, 252, 255] } }; // 2 chế độ màu (09/12): đêm navy / tươi sáng
-let GROUND = GROUNDS[document.documentElement.dataset.theme === 'bright' ? 'bright' : 'dark'];
+const GROUNDS = { dark: { dark: [11, 21, 38], light: [238, 243, 249] }, galaxy: { dark: [28, 15, 61], light: [247, 244, 252] } }; // 2 bảng màu (09/12): navy-vàng đồng / galaxy tím-cam
+let GROUND = GROUNDS[document.documentElement.dataset.theme === 'galaxy' ? 'galaxy' : 'dark'];
 function initTheme(onChange) {
   const b = document.getElementById('theme-tg'); if (!b) return;
-  const set = v => { const on = v === 'bright'; if (on) document.documentElement.dataset.theme = 'bright'; else delete document.documentElement.dataset.theme;
-    GROUND = GROUNDS[on ? 'bright' : 'dark']; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Chuyển về màu đêm' : 'Chuyển sang màu tươi sáng';
-    try { localStorage.setItem('hk_theme', on ? 'bright' : 'dark'); } catch {} onChange?.(); };
-  b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'bright'));
-  b.onclick = () => set(document.documentElement.dataset.theme === 'bright' ? 'dark' : 'bright');
+  const set = v => { const on = v === 'galaxy'; if (on) document.documentElement.dataset.theme = 'galaxy'; else delete document.documentElement.dataset.theme;
+    GROUND = GROUNDS[on ? 'galaxy' : 'dark']; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Về bảng màu navy · vàng đồng' : 'Đổi sang bảng màu Galaxy';
+    try { localStorage.setItem('hk_theme', on ? 'galaxy' : 'dark'); } catch {} onChange?.(); };
+  b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'galaxy'));
+  b.onclick = () => set(document.documentElement.dataset.theme === 'galaxy' ? 'dark' : 'galaxy');
 }
 function scrollFx() {
   const secs = $$('main > .sec');

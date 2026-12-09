@@ -179,32 +179,12 @@
 .bc-scale-g{margin:-6px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:rgba(255,255,255,.6)}
 .bc-scale-g b{color:#EBD9AE;font-weight:600;margin-right:2px}
 @media (max-width:640px){.bc-tip b{font-size:16px}.bc-tip__box{width:calc(100vw - 72px)}}
-/* ===== Chế độ màu tươi sáng (09/12) · bật tắt bằng nút trên menu ===== */
+/* ===== Nút đổi bảng màu (09/12) ===== */
 .theme-tg{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:var(--nav-fg,#E8EEF7);display:grid;place-items:center;margin-right:8px;transition:background .2s,border-color .2s}
 .theme-tg:hover{background:rgba(184,138,45,.16);border-color:rgba(184,138,45,.6)}
 .theme-tg svg{width:18px;height:18px;grid-area:1/1}
 .theme-tg .i-moon{display:none}
-html[data-theme=bright] .theme-tg .i-sun{display:none}
-html[data-theme=bright] .theme-tg .i-moon{display:block}
-html[data-theme=bright]{--night:#23528F;--night-2:#2C62A8;--cream:#FAFCFF;--accent:#C99A35;--dot:rgba(255,255,255,.1)}
-html[data-theme=bright] .sec[data-ground=dark]{color:#F4F8FD}
-html[data-theme=bright] .bc-panel,html[data-theme=bright] .bc-cmp,html[data-theme=bright] .bc-me{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
-html[data-theme=bright] .bc-tab{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.72)}
-html[data-theme=bright] .bc-tab.is-open{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55)}
-html[data-theme=bright] .bc-tab.is-on{background:#F3DFA8;border-color:#F3DFA8}
-html[data-theme=bright] .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#E2B04A 0 var(--p),rgba(255,255,255,.28) var(--p) 100%)}
-html[data-theme=bright] .bc-range.is-unset::-webkit-slider-runnable-track{background:rgba(255,255,255,.28)}
-html[data-theme=bright] .bc-range::-moz-range-track{background:rgba(255,255,255,.28)}
-html[data-theme=bright] .bc-range::-moz-range-progress{background:#E2B04A}
-html[data-theme=bright] .bc-range::-webkit-slider-thumb{border-color:#E2B04A}
-html[data-theme=bright] .bc-range.is-unset::-webkit-slider-thumb{background:#3A6CB0;border-color:rgba(255,255,255,.7)}
-html[data-theme=bright] .bc-val{background:rgba(255,255,255,.16);color:#FFE7A8}
-html[data-theme=bright] .bc-modal__box,html[data-theme=bright] .bc-toast{background:#2C62A8}
-html[data-theme=bright] .bc-modal select,html[data-theme=bright] .bc-modal input[type=password]{background:#1F4C86}
-html[data-theme=bright] .legend,html[data-theme=bright] .tool,html[data-theme=bright] .stage__tip{background:rgba(31,76,134,.72)}
 @media (max-width:640px){.theme-tg{width:34px;height:34px;flex-basis:34px;margin-right:6px}}
-html[data-theme=bright] .sec[data-ground=dark] mark.hl{--hl:rgba(226,176,74,.6)}
-html[data-theme=bright] .bc-tab.is-on{color:#0B1526}html[data-theme=bright] .bc-tab.is-on span{color:#5C4413}
 .bc-crit legend .bc-tip__box{width:min(440px,80vw)!important;font-size:14px!important}
 .bc-crit legend .bc-tip__box span{color:#4B5563!important;width:auto!important;font-size:14px!important}
 .bc-crit legend .bc-tip__box b{font-size:15px!important;color:#234C87!important;border:0}
@@ -214,3 +194,34 @@ html[data-theme=bright] .bc-tab.is-on{color:#0B1526}html[data-theme=bright] .bc-
 .bc-bar{grid-template-columns:24px 64px 1fr 30px 14px;gap:6px}
 @media (max-width:980px){.bc-work{grid-template-columns:1fr}}
 .bc-bar{grid-template-columns:24px 72px 1fr 30px 14px}
+
+/* ===== Bảng màu "Galaxy" (09/12): tím đêm + cam san hô + xanh ngọc, bật bằng nút trên menu ===== */
+.theme-tg .i-pal{display:none}
+html[data-theme=galaxy] .theme-tg .i-sun{display:none}
+html[data-theme=galaxy] .theme-tg .i-moon{display:block}
+html[data-theme=galaxy]{--primary-deep:#4B2A9A;--primary:#6C47D9;--primary-soft:#EFE9FC;--accent-deep:#D2611E;--accent:#F08A3C;--accent-soft:#FFF1E6;--text:#2A2342;--night:#1C0F3D;--night-2:#2A1A55;--cream:#F7F4FC}
+html[data-theme=galaxy] .sec[data-ground=dark] .eyebrow{color:#4FD8F2}
+html[data-theme=galaxy] .sec[data-ground=dark] mark.hl{--hl:rgba(240,138,60,.5)}
+html[data-theme=galaxy] .sec[data-ground=light] mark.hl{--hl:#FFD9BD}
+html[data-theme=galaxy] .btn--gold{background:linear-gradient(120deg,#F59A3E,#E8615A)}
+html[data-theme=galaxy] .btn--gold:hover{background:linear-gradient(120deg,#E8862A,#D84E48)}
+html[data-theme=galaxy] .bc-admbtn{border-color:rgba(240,138,60,.6)}
+html[data-theme=galaxy] .theme-tg:hover{background:rgba(240,138,60,.16);border-color:rgba(240,138,60,.6)}
+html[data-theme=galaxy] .bc-tab.is-on{background:#F6C9A6;border-color:#F6C9A6;color:#2A1A55}html[data-theme=galaxy] .bc-tab.is-on span{color:#7A3A12}
+html[data-theme=galaxy] .bc-tab.is-done{border-color:rgba(240,138,60,.6)}html[data-theme=galaxy] .bc-tab.is-done span{color:#FFC9A0}
+html[data-theme=galaxy] .bc-tab.is-open{background:rgba(108,71,217,.18);border-color:rgba(160,130,255,.55)}
+html[data-theme=galaxy] .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#F08A3C 0 var(--p),rgba(255,255,255,.16) var(--p) 100%)}
+html[data-theme=galaxy] .bc-range.is-unset::-webkit-slider-runnable-track{background:rgba(255,255,255,.16)}
+html[data-theme=galaxy] .bc-range::-moz-range-progress{background:#F08A3C}
+html[data-theme=galaxy] .bc-range::-webkit-slider-thumb,html[data-theme=galaxy] .bc-range::-moz-range-thumb{border-color:#F08A3C}
+html[data-theme=galaxy] .bc-val{background:rgba(240,138,60,.18);color:#FFC9A0}
+html[data-theme=galaxy] .bc-tip b{border-bottom-color:rgba(255,201,160,.5)}html[data-theme=galaxy] .bc-tip small,html[data-theme=galaxy] .bc-tip__i{color:#FFC9A0;border-color:rgba(255,201,160,.6)}
+html[data-theme=galaxy] .bc-modal__box,html[data-theme=galaxy] .bc-toast{background:#2A1A55}
+html[data-theme=galaxy] .bc-modal__k{color:#FFC9A0}
+html[data-theme=galaxy] .bc-modal select,html[data-theme=galaxy] .bc-modal input[type=password]{background:#170B33}
+html[data-theme=galaxy] .legend,html[data-theme=galaxy] .tool,html[data-theme=galaxy] .stage__tip{background:rgba(28,15,61,.7)}
+html[data-theme=galaxy] .score__seg--0{background:var(--primary-deep)}
+html[data-theme=galaxy] .theme-tg{background:linear-gradient(135deg,#6C47D9,#F08A3C);border-color:transparent;color:#fff}
+html[data-theme=galaxy] .bc-tab.is-on,html[data-theme=galaxy] .bc-tab.is-on.is-open{background:#F6C9A6;border-color:#F6C9A6;color:#2A1A55}
+html[data-theme=galaxy] .bc-tab.is-on span{color:#7A3A12}
+html[data-theme=galaxy] .sec[data-ground=dark] mark.hl{--hl:rgba(236,72,153,.45)}

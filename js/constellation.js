@@ -53,7 +53,7 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x16243A, 16, 34);
-  const fogTheme = () => scene.fog.color.set(document.documentElement.dataset.theme === 'bright' ? 0x23528F : 0x16243A); // chế độ tươi sáng (09/12)
+  const fogTheme = () => scene.fog.color.set(document.documentElement.dataset.theme === 'galaxy' ? 0x1C0F3D : 0x16243A); // chế độ tươi sáng (09/12)
   fogTheme(); new MutationObserver(fogTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   let baseDist = 15;
