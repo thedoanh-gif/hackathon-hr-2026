@@ -64,4 +64,35 @@
 .crit2__sl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);font-weight:600;margin-right:6px}
 .crit2__chip{display:inline-flex;align-items:baseline;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid rgba(39,54,74,.1);font-size:14px;color:var(--text-2)}
 .crit2__chip b{color:var(--primary-deep);font-size:15px}
-.crit2__chip:first-of-type{background:var(--primary-deep);border-color:var(--primary-deep);color:#E8EEF7}.crit2__chip:first-of-type b{color:#E3C68A}
+.crit2__sl+.crit2__chip{background:var(--primary-deep);border-color:var(--primary-deep);color:#E8EEF7}.crit2__sl+.crit2__chip b{color:#E3C68A}
+
+/* ===== 09/12: phong cách poster galaxy (tím · cam · xanh ngọc · hồng, thẻ kính mờ) ===== */
+.sec--galaxy{isolation:isolate}
+.sec--galaxy::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(700px 520px at 92% 8%,rgba(138,43,226,.42),transparent 65%),radial-gradient(640px 520px at 0% 60%,rgba(31,63,191,.38),transparent 65%),radial-gradient(560px 460px at 100% 100%,rgba(194,24,122,.32),transparent 65%)}
+.sec--galaxy .eyebrow{color:#5CE1FF}
+.sec--galaxy .h2,.sec--galaxy .sec__head .sub{color:#fff}.sec--galaxy .sec__head .sub{opacity:.8}
+.sec--galaxy mark.hl{--hl:rgba(255,95,162,.55)}
+.sec--galaxy .score{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);box-shadow:0 20px 50px -30px rgba(0,0,0,.6)}
+.sec--galaxy .score__h{color:rgba(255,255,255,.7)}.sec--galaxy .score__h b{color:#fff}
+.sec--galaxy .score__seg--0{background:linear-gradient(120deg,#7B3FE4,#4B2BB8);box-shadow:0 14px 30px -18px rgba(123,63,228,.8)}
+.sec--galaxy .score__seg--1{background:linear-gradient(120deg,#FF9A1F,#FF5F6D);color:#fff;border:0;box-shadow:0 14px 30px -18px rgba(255,120,60,.8)}
+.sec--galaxy .crit2__i{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);box-shadow:0 20px 50px -30px rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.sec--galaxy .crit2__ic--3d img{filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.sec--galaxy .crit2__w{font-size:22px;color:#fff;padding:4px 14px;border-radius:999px;align-self:center}
+.sec--galaxy .crit2__i:nth-child(1) .crit2__w{background:#7B3FE4}.sec--galaxy .crit2__i:nth-child(2) .crit2__w{background:#00B4D8}.sec--galaxy .crit2__i:nth-child(3) .crit2__w{background:#FF7A1A}
+.sec--galaxy .crit2__t{color:#fff}
+.sec--galaxy .crit2__i:nth-child(1) .crit2__q{color:#C8A8FF}.sec--galaxy .crit2__i:nth-child(2) .crit2__q{color:#5CE1FF}.sec--galaxy .crit2__i:nth-child(3) .crit2__q{color:#FFB25C}
+.sec--galaxy .crit2__d{color:rgba(255,255,255,.7)}
+.sec--galaxy .crit2__g{color:rgba(255,255,255,.9);border-color:rgba(255,255,255,.16)}
+.sec--galaxy .crit2__i:nth-child(1) li::marker{color:#C8A8FF}.sec--galaxy .crit2__i:nth-child(2) li::marker{color:#5CE1FF}.sec--galaxy .crit2__i:nth-child(3) li::marker{color:#FFB25C}
+.sec--galaxy .crit2__bar{background:linear-gradient(90deg,#7B3FE4,#00B4D8,#FF9A1F)}
+.sec--galaxy .crit2__sl{color:#FFC94D}
+.sec--galaxy .crit2__chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:rgba(255,255,255,.75)}
+.sec--galaxy .crit2__chip b{color:#5CE1FF}
+.sec--galaxy .crit2__sl+.crit2__chip{background:linear-gradient(135deg,#FFB21F,#FF6A00);border:0;color:#fff}.sec--galaxy .crit2__sl+.crit2__chip b{color:#fff}
+.sec--galaxy .crit2__chip:nth-of-type(4) b{color:#C8A8FF}.sec--galaxy .crit2__chip:nth-of-type(5) b{color:#FF8FB8}
+.sec--galaxy .golden{background:linear-gradient(120deg,rgba(255,154,31,.18),rgba(255,95,162,.14));border-color:rgba(255,178,92,.4);border-left-color:#FF9A1F}
+.sec--galaxy .golden__label{color:#FFC94D}.sec--galaxy .golden blockquote{color:#fff}
+.sec--galaxy .rules{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.sec--galaxy .rules .h3{color:#fff}.sec--galaxy .rules li{color:rgba(255,255,255,.85)}.sec--galaxy .rules li::before{background:#5CE1FF}

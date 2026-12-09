@@ -121,3 +121,26 @@
 .sched__code{width:150px;height:150px;background:#fff;border-radius:14px;padding:8px}
 .sched__qr p{margin:8px 0 12px;font-size:15px;line-height:1.5;color:rgba(232,238,247,.82)}.sched__qr p b{color:#E3C68A}
 @media (max-width:760px){.sched__flow{grid-template-columns:1fr 1fr}.sched__st{min-height:auto}.sched__st--bgk{grid-column:1 / -1}.sched__brace{display:none}.sched__days{grid-template-columns:1fr}.sched__qr{grid-template-columns:110px 1fr}.sched__code{width:110px;height:110px}}
+/* 09/12: lịch trình bày theo phong cách poster galaxy */
+#hr-day{isolation:isolate}
+#hr-day .sched{position:relative}
+#hr-day::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(700px 520px at 92% 45%,rgba(138,43,226,.36),transparent 65%),radial-gradient(640px 520px at 0% 65%,rgba(31,63,191,.34),transparent 65%),radial-gradient(560px 460px at 100% 85%,rgba(194,24,122,.28),transparent 65%)}
+.sched .eyebrow{color:#5CE1FF}
+.sched__st{border:0;color:#fff;box-shadow:0 14px 30px -20px rgba(0,0,0,.6)}
+.sched__st:nth-child(1){background:linear-gradient(160deg,#7B3FE4,#5A2BC0)}
+.sched__st:nth-child(2){background:linear-gradient(160deg,#5B5BF0,#3D3DC8)}
+.sched__st:nth-child(3){background:linear-gradient(160deg,#00B4D8,#0086B3)}
+.sched__st:nth-child(4){background:linear-gradient(160deg,#22C9B0,#109A86)}
+.sched__st--bgk,.sched__st:nth-child(5){background:linear-gradient(160deg,#FF9A1F,#FF5F6D)}
+.sched__st em{color:rgba(255,255,255,.85)}
+.sched__brace span{border-top-width:3px;border-color:#5CE1FF;color:#5CE1FF;font-weight:600}
+.sched__brace span+span{border-color:#FFB25C;color:#FFB25C}
+.sched__day,.sched__qr{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);backdrop-filter:blur(6px);box-shadow:0 20px 50px -30px rgba(0,0,0,.6)}
+.sched__day h4 small{color:#FFC94D}
+.sched__day li{background:rgba(255,255,255,.08)}
+.sched__day li i{background:linear-gradient(135deg,#7B3FE4,#00B4D8);color:#fff}
+.sched__day li span{color:#5CE1FF}
+.sched__day li.is-tb{background:linear-gradient(90deg,rgba(255,154,31,.28),rgba(255,95,109,.2));border-color:rgba(255,178,92,.7)}
+.sched__day li.is-tb span{color:#FFC94D}
+.sched__qr p b{color:#FFC94D}
+.sched .order__note a{color:#5CE1FF}
