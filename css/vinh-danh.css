@@ -90,3 +90,34 @@
 .order__img img{width:100%;height:auto}
 .order__note{margin:16px 0 0;font-size:14px;color:rgba(232,238,247,.7)}
 .order__note b{color:#E3C68A;font-weight:600}
+
+/* 09/12: lịch trình bày trong mục HR Day */
+.sched{margin:clamp(56px,7vw,88px) auto 0;width:min(980px,100%);text-align:left}
+.sched .eyebrow,.sched .sprint__h{text-align:center}
+.sched__flow{display:grid;grid-template-columns:1.1fr 1.3fr 1.1fr 1.1fr 1.1fr;gap:8px;margin-top:22px}
+.sched__st{display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);min-height:132px}
+.sched__st img{width:48px;height:48px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.sched__st span{margin-top:auto;font-size:15.5px;font-weight:600;line-height:1.25;color:#fff}
+.sched__st em{display:block;font-style:normal;font-weight:400;font-size:13px;color:rgba(232,238,247,.65)}
+.sched__st--bgk{background:linear-gradient(160deg,rgba(184,138,45,.35),rgba(184,138,45,.18));border-color:rgba(227,198,138,.55)}
+.sched__brace{display:grid;grid-template-columns:4.6fr 1.1fr;gap:8px;margin-top:8px;font-size:13.5px;text-align:center}
+.sched__brace span{border-top:2px solid rgba(143,176,238,.7);padding-top:6px;color:#B7CDF5}
+.sched__brace span+span{border-color:#E3C68A;color:#E3C68A}
+.sched__days{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.sched__day{padding:18px 18px 16px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.sched__day h4,.sched__qr h4{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;color:#fff}
+.sched__day h4 img,.sched__qr h4 img{width:32px;height:32px}
+.sched__day h4 small{margin-left:auto;font-size:14px;font-weight:500;color:#E3C68A}
+.sched__day ol{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sched__day li{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.sched__day li i{font-style:normal;width:30px;height:30px;border-radius:50%;background:rgba(143,176,238,.2);color:#DCE7FA;display:grid;place-items:center;font-size:14px;font-weight:700}
+.sched__day li b{font-size:16px;color:#fff}.sched__day li b small{margin-left:8px;font-size:13px;font-weight:400;color:rgba(232,238,247,.6)}
+.sched__day li span{font-size:15px;font-weight:600;color:#B7CDF5;font-variant-numeric:tabular-nums}
+.sched__day li.is-tb{background:rgba(184,138,45,.18);border:1px dashed rgba(227,198,138,.6)}
+.sched__day li.is-tb i{background:none}.sched__day li.is-tb i img{width:26px;height:26px}
+.sched__day li.is-tb span{color:#E3C68A}
+.sched .order__note{text-align:center}.sched .order__note a{color:#E3C68A}
+.sched__qr{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;margin-top:22px;padding:18px 22px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(227,198,138,.35)}
+.sched__code{width:150px;height:150px;background:#fff;border-radius:14px;padding:8px}
+.sched__qr p{margin:8px 0 12px;font-size:15px;line-height:1.5;color:rgba(232,238,247,.82)}.sched__qr p b{color:#E3C68A}
+@media (max-width:760px){.sched__flow{grid-template-columns:1fr 1fr}.sched__st{min-height:auto}.sched__st--bgk{grid-column:1 / -1}.sched__brace{display:none}.sched__days{grid-template-columns:1fr}.sched__qr{grid-template-columns:110px 1fr}.sched__code{width:110px;height:110px}}

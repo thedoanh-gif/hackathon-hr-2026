@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/challenge.css?v=20261201e">
-<link rel="stylesheet" href="css/tieu-chi.css?v=20261207b">
-<link rel="stylesheet" href="css/vinh-danh.css?v=20261207d">
+<link rel="stylesheet" href="css/tieu-chi.css?v=20261209">
+<link rel="stylesheet" href="css/vinh-danh.css?v=20261209">
 <link rel="stylesheet" href="css/binh-chon.css?v=20261209a">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -352,12 +352,31 @@
         <a class="btn btn--gold" href="hr-day-2026.ics" download>Thêm vào lịch</a>
         <a class="btn btn--ghost" href="#cac-doi">Xem lại các Team</a>
       </div>
-      <!-- Thứ tự trình bày (bốc thăm 07/12/2026) -->
-      <div class="order rv" id="thu-tu">
-        <p class="eyebrow" data-ed="html:hr-day.6">Thứ tự trình bày</p>
-        <h3 class="sprint__h" data-ed="html:hr-day.7">Kết quả bốc thăm 9 ca trình bày</h3>
-        <a class="order__img" href="data/img/thu-tu-trinh-bay.webp" target="_blank" rel="noopener"><img src="data/img/thu-tu-trinh-bay.webp" alt="Kết quả bốc thăm thứ tự trình bày. Buổi sáng từ 10h30: Ca 1 Team 02, Ca 2 Team 01, Ca 3 Team 06. Buổi chiều từ 13h30: Ca 4 Team 03, Ca 5 Team 05, Ca 6 Team 04, Ca 7 Team 08, Ca 8 Team 09, Ca 9 Team 07." loading="lazy" width="1280" height="720"></a>
-        <p class="order__note" data-ed="html:hr-day.8">Ca 1 – 3 buổi sáng từ <b>10h30</b> · Ca 4 – 9 buổi chiều từ <b>13h30</b></p>
+      <!-- Lịch trình bày + cách chấm (09/12/2026, thứ tự theo bốc thăm 07/12) -->
+      <div class="sched rv" id="thu-tu">
+        <p class="eyebrow" data-ed="html:hr-day.6">Lịch trình bày</p>
+        <h3 class="sprint__h" data-ed="html:hr-day.7">9 Team · mỗi Team 30 phút · thứ tự theo bốc thăm</h3>
+        <div class="sched__flow">
+          <div class="sched__st"><img src="media/ic/clapper_board.webp" alt="" width="52" height="52"><span>Video giới thiệu Team</span></div>
+          <div class="sched__st"><img src="media/ic/laptop.webp" alt="" width="52" height="52"><span>Thuyết trình</span></div>
+          <div class="sched__st"><img src="media/ic/light_bulb.webp" alt="" width="52" height="52"><span>Dùng thử<em>nếu có</em></span></div>
+          <div class="sched__st"><img src="media/ic/speech_balloon.webp" alt="" width="52" height="52"><span>Hỏi đáp<em>nếu có</em></span></div>
+          <div class="sched__st sched__st--bgk"><img src="media/ic/star.webp" alt="" width="52" height="52"><span>BGK nhận xét, phản hồi</span></div>
+        </div>
+        <div class="sched__brace"><span>25 phút · Team chủ động chia thời gian</span><span>5 phút</span></div>
+        <div class="sched__days">
+          <div class="sched__day"><h4><img src="media/ic/sun.webp" alt="" width="36" height="36">Buổi sáng<small>từ 10h30</small></h4><ol>
+            <li><i>1</i><b>Team 02<small>C&amp;B</small></b><span>10:30</span></li><li><i>2</i><b>Team 01<small>C&amp;B</small></b><span>11:00</span></li><li><i>3</i><b>Team 06<small>L&amp;D</small></b><span>11:30</span></li></ol></div>
+          <div class="sched__day"><h4><img src="media/ic/sunset.webp" alt="" width="36" height="36">Buổi chiều<small>từ 13h30</small></h4><ol>
+            <li><i>4</i><b>Team 03<small>C&amp;B</small></b><span>13:30</span></li><li><i>5</i><b>Team 05<small>Tuyển dụng</small></b><span>14:00</span></li><li><i>6</i><b>Team 04<small>Tuyển dụng</small></b><span>14:30</span></li><li class="is-tb"><i><img src="media/ic/hot_beverage.webp" alt="" width="30" height="30"></i><b>Teabreak</b><span>15:00–15:15</span></li><li><i>7</i><b>Team 08<small>HRBP</small></b><span>15:15</span></li><li><i>8</i><b>Team 09<small>Định biên</small></b><span>15:45</span></li><li><i>9</i><b>Team 07<small>L&amp;D</small></b><span>16:15</span></li></ol></div>
+        </div>
+        <p class="order__note" data-ed="html:hr-day.8">Giờ dự kiến, có thể lệch vài phút theo chương trình · <a href="data/img/thu-tu-trinh-bay.webp" target="_blank" rel="noopener">Xem ảnh bốc thăm</a></p>
+        <div class="sched__qr">
+          <img class="sched__code" src="media/qr-cham-diem.svg" alt="Mã QR mở trang chấm điểm" width="150" height="150">
+          <div><h4><img src="media/ic/mobile_phone.webp" alt="" width="36" height="36">Quét mã để chấm điểm</h4>
+            <p>Chọn <b>tên của bạn</b>, nhập <b>mật khẩu đã gửi qua email</b>. Đăng nhập được trên cả điện thoại và máy tính.</p>
+            <a class="btn btn--gold btn--sm" href="#binh-chon">Mở phần chấm điểm</a></div>
+        </div>
       </div>
       <!-- Video giai đoạn nước rút (07/12/2026) -->
       <figure class="sprint rv" id="nuoc-rut">
@@ -406,7 +425,7 @@
 
 <noscript><p class="noscript">Trang cần bật JavaScript để hiển thị dữ liệu.</p></noscript>
 <script src="js/plexus.js?v=20261209"></script>
-<script type="module" src="js/site.js?v=20261209"></script>
+<script type="module" src="js/site.js?v=20261209b"></script>
 <script type="module" src="js/challenge.js?v=20261201e"></script>
 <script type="module" src="js/video.js?v=20261207"></script>
 <script type="module" src="js/vinh-danh.js?v=20261207"></script>

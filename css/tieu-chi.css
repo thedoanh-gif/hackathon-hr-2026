@@ -53,3 +53,15 @@
 .step__ev{display:inline-flex;align-items:baseline;gap:6px;margin:0 6px 8px 0;padding:4px 11px;border-radius:999px;background:var(--accent-soft);border:1px solid #E8D6AE;color:var(--accent-deep);font-weight:700;font-size:12.5px;text-decoration:none}
 .step__ev small{font-weight:500;color:var(--text-2)}
 .step__ev:hover{background:#F1E3C4}
+
+/* 09/12: icon 3D, gợi ý chấm, thang điểm dạng chip */
+.crit2__ic--3d{background:none;width:58px;height:58px}
+.crit2__ic--3d img{width:58px;height:58px;filter:drop-shadow(0 8px 10px rgba(22,36,58,.25))}
+.crit2__g{grid-column:1 / -1;margin:12px 0 0;padding:12px 0 0 18px;border-top:1px dashed rgba(39,54,74,.14);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;color:var(--text)}
+.crit2__g li::marker{color:var(--accent)}
+.crit2__scale--chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.crit2__scale--chips::before{display:none}
+.crit2__sl{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep);font-weight:600;margin-right:6px}
+.crit2__chip{display:inline-flex;align-items:baseline;gap:8px;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid rgba(39,54,74,.1);font-size:14px;color:var(--text-2)}
+.crit2__chip b{color:var(--primary-deep);font-size:15px}
+.crit2__chip:first-of-type{background:var(--primary-deep);border-color:var(--primary-deep);color:#E8EEF7}.crit2__chip:first-of-type b{color:#E3C68A}
