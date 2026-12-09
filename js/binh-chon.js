@@ -90,7 +90,7 @@ function demoApi() { // dữ liệu giả để xem thử
     hk_admin_stats: a => { adm(a.p_pass);
       return { tong: mem.length, da_vao: mem.filter(m => m.may).length, da_cham: new Set(Object.keys(sc).map(k => k.split('|')[0])).size,
         doi: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(t => { const [bp, bt] = tb(t, true), [cp, ct] = tb(t, false); return { team: t, mo: !!open[t], bgk_phieu: bp, bgk_tb: bt, cbnv_phieu: cp, cbnv_tb: ct }; }),
-        nguoi: mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, vao_luc: m.vao_luc || null, so_team: Object.keys(mine(m)).length })) }; }
+        nguoi: mem.map(m => ({ id: m.id, ten: m.ten, team: m.team, vao_luc: m.vao_luc || null, co_mk: !!(m.pw || m.admin), so_team: Object.keys(mine(m)).length })) }; }
   };
   return { rpc: async (fn, a) => { await new Promise(r => setTimeout(r, 120)); return JSON.parse(JSON.stringify(F[fn](a || {}))); }, state: async () => ({ open: { ...open }, dong: s.dong }), live: async cb => { fire = cb; } };
 }
@@ -396,9 +396,9 @@ function drawAdmin() {
     <td>${m.so_team ? `<span class="bc-tag ok">Đã chấm ${m.so_team} Team</span>` : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
     <td>${m.vao_luc ? hm(m.vao_luc) : '—'}</td>
     <td class="num">${!m.vao_luc ? '' : adm.unlock === m.id
-      ? `<div class="bc-unl"><label><input type="checkbox" data-a="keep" ${adm.keep ? 'checked' : ''}> Giữ điểm đã chấm (chỉ đổi máy)</label>
-         <div><button type="button" class="bc-f" data-a="unlock-no">Hủy</button><button type="button" class="bc-unlock" data-a="unlock-ok" data-id="${m.id}">Gỡ khóa</button></div></div>`
-      : `<button type="button" class="bc-unlock" data-a="unlock" data-id="${m.id}">Gỡ khóa</button>`}</td></tr>`).join('');
+      ? `<div class="bc-unl"><label><input type="checkbox" data-a="keep" ${adm.keep ? 'checked' : ''}> Giữ điểm đã chấm</label>
+         <div><button type="button" class="bc-f" data-a="unlock-no">Hủy</button><button type="button" class="bc-unlock" data-a="unlock-ok" data-id="${m.id}">${m.co_mk ? 'Đăng xuất mọi máy' : 'Gỡ khóa'}</button></div></div>`
+      : `<button type="button" class="bc-unlock" data-a="unlock" data-id="${m.id}" title="${m.co_mk ? 'Chỉ cần khi nghi bị lộ mật khẩu' : 'Khi đổi máy hoặc chọn nhầm tên'}">${m.co_mk ? 'Đăng xuất' : 'Gỡ khóa'}</button>`}</td></tr>`).join('');
   const f = (k, t) => `<button type="button" class="bc-f ${adminFilter === k ? 'on' : ''}" data-a="filter" data-f="${k}">${t}</button>`;
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
     <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
@@ -417,7 +417,7 @@ function drawAdmin() {
     </div>
     <section class="bc-ppl">
       <div class="bc-ppl__h"><h3>Người tham gia</h3><div class="bc-fs">${f('all', 'Tất cả')}${f('chua_vao', 'Chưa vào')}${f('chua_cham', 'Đã vào, chưa chấm')}</div></div>
-      <p class="bc-ppl__n">Gỡ khóa khi ai đó đổi máy hoặc bị chọn nhầm tên. Đổi máy: giữ tick "Giữ điểm đã chấm". Bị người khác chọn nhầm hoặc mạo danh: bỏ tick để xóa điểm đã chấm dưới tên đó.</p>
+      <p class="bc-ppl__n">Người có mật khẩu đăng nhập được trên bao nhiêu máy cũng được và máy tự nhớ đăng nhập, nên thường không cần làm gì. Chỉ bấm "Đăng xuất" khi nghi bị lộ mật khẩu: mọi máy đang đăng nhập tên đó sẽ bị thoát (giữ tick để giữ điểm; bỏ tick nếu bị mạo danh để xóa điểm dưới tên đó).</p>
       <table class="bc-adm__t"><thead><tr><th>Nhóm</th><th>Họ tên</th><th>Trạng thái</th><th>Vào lúc</th><th></th></tr></thead><tbody>${people || '<tr><td colspan="5">Không có ai.</td></tr>'}</tbody></table>
     </section></div>`;
 }
