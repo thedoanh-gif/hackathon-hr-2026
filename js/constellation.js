@@ -53,6 +53,8 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x16243A, 16, 34);
+  const fogTheme = () => scene.fog.color.set(document.documentElement.dataset.theme === 'bright' ? 0x23528F : 0x16243A); // chế độ tươi sáng (09/12)
+  fogTheme(); new MutationObserver(fogTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   let baseDist = 15;
   camera.position.copy(DEFAULT_DIR).multiplyScalar(baseDist);
@@ -159,7 +161,7 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = .08;
   controls.enablePan = false; controls.rotateSpeed = .7;
-  controls.autoRotate = true; controls.autoRotateSpeed = .55;
+  controls.autoRotate = true; controls.autoRotateSpeed = .66; // +20% (09/12)
   controls.enableZoom = false;              // con lăn chuột vẫn cuộn trang; phóng to bằng nút +/− hoặc 2 ngón
   controls.minDistance = 6;
   canvas.style.touchAction = '';            // OrbitControls tự đặt "none": trả lại để 1 ngón vẫn cuộn trang
@@ -317,7 +319,7 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
       n.label.scale.set(1.75 * labelK, .8 * labelK, 1);
       n.label.position.y = .95 * n.scale;
     }
-    dustPts.rotation.y = time * .015;
+    dustPts.rotation.y = time * .018;
     const focusSo = selected ?? hovered?.so ?? armed?.so ?? null;
     for (const bm of beams) {
       const touch = focusSo == null || nodes[bm.i].so === focusSo || nodes[bm.j].so === focusSo;

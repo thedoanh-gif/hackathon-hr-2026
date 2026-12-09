@@ -98,26 +98,49 @@
       "ten": "Mức độ tác động",
       "ty_trong": 35,
       "cau_hoi": "Đáng làm không?",
-      "mo_ta": "Giải đúng một việc HR có thật, cho đúng người.",
-      "icon": "tac_dong"
+      "mo_ta": "Giá trị sản phẩm mang lại cho công việc HR và độ sáng tạo của ý tưởng. Vấn đề càng thật, càng nhiều người gặp, lợi ích càng rõ thì tác động càng lớn.",
+      "icon": "tac_dong",
+      "tieu_de": "Sản phẩm tạo ra giá trị gì, và ý tưởng có mới không?",
+      "goi_y": [
+        "Giải quyết đúng một khó khăn thật, thường xuyên của người làm HR?",
+        "Lợi ích rõ ràng: tiết kiệm thời gian, giảm sai sót, nâng trải nghiệm CBNV?",
+        "Ý tưởng có mới, có cách nhìn khác so với cách làm hiện tại?",
+        "Có thể nhân rộng sang nhiều đơn vị?"
+      ]
     },
     {
       "ten": "Tính khả thi",
       "ty_trong": 35,
-      "cau_hoi": "Làm được không?",
-      "mo_ta": "Sản phẩm chạy được, dùng thử được.",
-      "icon": "kha_thi"
+      "cau_hoi": "Áp dụng được không?",
+      "mo_ta": "Cách team biến ý tưởng thành giải pháp. Sản phẩm không cần hoàn hảo, nhưng cần cho thấy sự đầu tư có chiều sâu và hướng phát triển qua từng phiên bản.",
+      "icon": "kha_thi",
+      "tieu_de": "Giải pháp có dùng được thật trong công ty không?",
+      "goi_y": [
+        "AI là phần cốt lõi, được dùng đúng chỗ?",
+        "Demo chạy được, người làm HR có tự dùng được?",
+        "Chi phí, công sức triển khai hợp lý, dữ liệu nhân sự an toàn?",
+        "Có lộ trình nâng cấp rõ cho các phiên bản tiếp theo?"
+      ]
     },
     {
       "ten": "Trình bày thuyết phục",
       "ty_trong": 30,
-      "cau_hoi": "Nghe xong muốn dùng thử ngay?",
-      "mo_ta": "Kể chuyện sáng tạo, trình bày thuyết phục.",
-      "icon": "trinh_bay"
+      "cau_hoi": "Truyền tải có hay không?",
+      "mo_ta": "Cách team truyền tải sản phẩm: rõ ràng, mạch lạc, đồng thời hấp dẫn và sáng tạo trong cách kể chuyện, minh họa, demo.",
+      "icon": "trinh_bay",
+      "tieu_de": "Nghe xong, mọi người có tin và muốn dùng thử không?",
+      "goi_y": [
+        "Rõ ràng, mạch lạc: vấn đề → giải pháp → kết quả?",
+        "Hấp dẫn, sáng tạo trong cách kể chuyện và trình diễn?",
+        "Trả lời câu hỏi chắc chắn, hiểu sâu sản phẩm?",
+        "Có điểm nhấn đọng lại?",
+        "Đầy đủ các thành viên cùng tham gia?"
+      ]
     }
   ],
   "the_le": [
-    "Thời gian trình bày: tối đa 30 phút (đã bao gồm cả thời gian cho khán giả dùng thử nếu có).",
+    "Mỗi Team có 25 phút: video giới thiệu Team, thuyết trình, dùng thử (nếu có), hỏi đáp (nếu có). Sau đó 5 phút để Ban giám khảo nhận xét, phản hồi.",
+    "Điểm chung cuộc = TB điểm BGK × 60% + TB điểm CBNV × 40%. Bằng điểm: ưu tiên Team có điểm BGK cao hơn; nếu vẫn bằng, xét điểm Mức độ tác động.",
     "Slide gửi BTC trước 12h00 Thứ Sáu, 11/12. Thứ tự trình bày theo kết quả bốc thăm (xem mục HR Day).",
     "Tất cả các thành viên cùng tham gia xây dựng và trình bày. Tập duyệt trước để chủ động phần hỏi đáp.",
     "Đặt câu hỏi cho Team khác không có điểm cộng, nhưng là cách thể hiện sự quan tâm, chia sẻ và đồng hành.",
@@ -178,5 +201,27 @@
       "ghi_chu": "chấm các Team còn lại"
     }
   ],
-  "thang_diem_mo_ta": "Mỗi tiêu chí chấm theo thang 1 – 10"
+  "thang_diem_mo_ta": "Thang 1–10 · 9–10 Xuất sắc · 6–8 Tốt, còn điểm cần cải thiện · 4–5 Còn hạn chế · 1–3 Chưa đạt",
+  "thang_diem": [
+    {
+      "tu": 9,
+      "den": 10,
+      "ten": "Xuất sắc"
+    },
+    {
+      "tu": 6,
+      "den": 8,
+      "ten": "Tốt, còn điểm cần cải thiện"
+    },
+    {
+      "tu": 4,
+      "den": 5,
+      "ten": "Còn hạn chế"
+    },
+    {
+      "tu": 1,
+      "den": 3,
+      "ten": "Chưa đạt"
+    }
+  ]
 }

@@ -18,7 +18,7 @@ const byName = (a, b) => givenName(a.ten).localeCompare(givenName(b.ten), 'vi') 
 const isAdminPage = () => location.hash === '#btc-binh-chon' || location.hash === '#quan-tri';
 const DEF_CRIT = [{ k: 'tac_dong', ten: 'Mức độ tác động', w: 35, q: 'Đáng làm không?' }, { k: 'kha_thi', ten: 'Tính khả thi', w: 35, q: 'Làm được không?' }, { k: 'trinh_bay', ten: 'Trình bày thuyết phục', w: 30, q: 'Nghe xong muốn dùng thử ngay?' }];
 
-let api, teams = [], order = [], members = [], crit = DEF_CRIT, adminName = 'Nguyễn Thế Doanh';
+let api, teams = [], order = [], members = [], crit = DEF_CRIT, scale = [], adminName = 'Nguyễn Thế Doanh';
 let st = { open: {}, dong: false }, me = null, tab = null, draft = {}, saving = {}, saved = {}, err = {};
 let modal = null, sig = '', toastT, saveT = {};
 
@@ -103,7 +103,8 @@ async function init() {
   order = cfg.thu_tu_trinh_bay || teams.map(t => t.so);
   if (cfg.quan_tri_vien) adminName = cfg.quan_tri_vien;
   const keyOf = c => ({ tac_dong: 'tac_dong', kha_thi: 'kha_thi', trinh_bay: 'trinh_bay' }[c.icon]);
-  if (Array.isArray(pg.tieu_chi) && pg.tieu_chi.every(keyOf)) crit = pg.tieu_chi.map(c => ({ k: keyOf(c), ten: c.ten, w: c.ty_trong, q: c.cau_hoi }));
+  if (Array.isArray(pg.tieu_chi) && pg.tieu_chi.every(keyOf)) crit = pg.tieu_chi.map(c => ({ k: keyOf(c), ten: c.ten, w: c.ty_trong, q: c.cau_hoi, td: c.tieu_de, mt: c.mo_ta, gy: c.goi_y || [] }));
+  scale = Array.isArray(pg.thang_diem) ? pg.thang_diem : [];
   if (/[?&]demo-binh-chon/.test(location.search)) api = demoApi();
   else if (cfg.supabase_url && cfg.supabase_anon) api = supabaseApi(cfg.supabase_url.replace(/\/+$/, ''), cfg.supabase_anon);
   else { box.innerHTML = `<p class="bc-wait">Chấm điểm mở tại HR Day 15/12.</p>`; return; }
@@ -260,14 +261,16 @@ function panel(so) {
   const area = teams.find(t => t.so === so)?.mang || '';
   const title = `<div class="bc-panel__h"><h3>Team ${pad(so)}</h3><span>${esc(area)}</span></div>`;
   if (me && me.team === so) return `${title}<p class="bc-note">Đây là Team của bạn. Bạn chấm các Team còn lại nhé.</p>`;
-  if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (ca ${order.indexOf(so) + 1}).</p>`;
+  if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (thứ ${order.indexOf(so) + 1}).</p>`;
   const d = myScore(so) || {}, can = canScore(so);
   const rows = crit.map(c => `<fieldset class="bc-crit"${can ? '' : ' disabled'}>
-      <legend><b>${esc(c.ten)}</b> <small>${c.w}%</small><span>${esc(c.q || '')}</span></legend>
-      <div class="bc-sl"><input type="range" min="1" max="10" step="1" value="${d[c.k] || 5}" class="bc-range${d[c.k] ? '' : ' is-unset'}" data-team="${so}" data-k="${c.k}" style="--p:${((d[c.k] || 5) - 1) / 9 * 100}%" aria-label="${esc(c.ten)}, thang 1 đến 10"><output class="bc-val">${d[c.k] || '–'}</output></div>
+      <legend><span class="bc-tip" tabindex="0" role="button" aria-describedby="bc-tip-${c.k}-${so}"><b>${esc(c.ten)}</b> <small>${c.w}%</small>${c.mt || c.gy?.length ? '<i class="bc-tip__i" aria-hidden="true">i</i>' : ''}
+        ${c.mt || c.gy?.length ? `<span class="bc-tip__box" role="tooltip" id="bc-tip-${c.k}-${so}">${c.td ? `<b>${esc(c.td)}</b>` : ''}${c.mt ? `<span>${esc(c.mt)}</span>` : ''}${c.gy?.length ? `<ul>${c.gy.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}</span>` : ''}</span><output class="bc-val">${d[c.k] || '–'}</output></legend>
+      <div class="bc-sl"><input type="range" min="1" max="10" step="1" value="${d[c.k] || 5}" class="bc-range${d[c.k] ? '' : ' is-unset'}" data-team="${so}" data-k="${c.k}" style="--p:${((d[c.k] || 5) - 1) / 9 * 100}%" aria-label="${esc(c.ten)}, thang 1 đến 10"></div>
       <div class="bc-ticks" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join('')}</div>
     </fieldset>`).join('');
-  return `${title}${rows}<div class="bc-sum">${sumHtml(so)}</div>`;
+  const sc = scale.length ? `<p class="bc-scale-g">${scale.map(x => `<span><b>${x.tu}–${x.den}</b> ${esc(x.ten)}</span>`).join('')}</p>` : '';
+  return `${title}${sc}${rows}<div class="bc-sum">${sumHtml(so)}</div>`;
 }
 function sumHtml(so) {
   const d = myScore(so) || {}, t = total(d);
@@ -298,6 +301,9 @@ function onClick(e) {
   if (a === 'logout') { if (!confirm('Đăng xuất tên này khỏi máy? Điểm đã chấm vẫn được giữ.')) return; api.rpc('hk_logout', { p_may: may() }).catch(() => {}); if (me?.la_admin) write(PASS_KEY, null); me = null; write(ME_KEY, null); tab = null; navAdmin(); render(true); return openModal(); }
   if (a === 'wrong') return toast('Tên đã gắn với máy này. Nếu chọn nhầm, hãy báo Ban tổ chức để gỡ khóa.');
   const tb = e.target.closest('[data-tab]'); if (tb) { tab = +tb.dataset.tab; return render(true); }
+  const tp = e.target.closest('.bc-tip'), tips = () => document.querySelectorAll('.bc-tip.is-on');
+  if (tp) { const on = !tp.classList.contains('is-on'); tips().forEach(x => x.classList.remove('is-on')); tp.classList.toggle('is-on', on); return; }
+  tips().forEach(x => x.classList.remove('is-on'));
   const r = e.target.closest('.bc-range'); if (r && r.classList.contains('is-unset')) onSlide(e, true);
 }
 // kéo thanh điểm: cập nhật số, biểu đồ; thả tay thì lưu (khi đủ 3 tiêu chí)
@@ -308,7 +314,7 @@ function onSlide(e, commit) {
   const v = +r.value;
   draft[so] = { ...(myScore(so) || {}), [r.dataset.k]: v }; err[so] = ''; saved[so] = '';
   r.classList.remove('is-unset'); r.style.setProperty('--p', `${(v - 1) / 9 * 100}%`);
-  r.parentElement.querySelector('.bc-val').textContent = v;
+  r.closest('fieldset').querySelector('.bc-val').textContent = v;
   $('.bc-sum').innerHTML = sumHtml(so); $('.bc-cmp').innerHTML = compare();
   if (commit && crit.every(c => draft[so][c.k])) { clearTimeout(saveT[so]); saveT[so] = setTimeout(() => save(so), 400); }
 }
@@ -377,14 +383,14 @@ function drawAdmin() {
   const num = v => v == null || v === '' ? null : Number(v);
   const rk = order.map(so => { const d = by[so] || {}, b = d.bgk_phieu ? num(d.bgk_tb) : null, c = d.cbnv_phieu ? num(d.cbnv_tb) : null;
     const t = b != null && c != null ? b * .6 + c * .4 : b ?? c; return { so, d, b, c, t: t == null ? null : Math.round(t * 100) / 100, du: b != null && c != null }; })
-    .sort((x, y) => (y.t ?? -1) - (x.t ?? -1) || order.indexOf(x.so) - order.indexOf(y.so));
+    .sort((x, y) => (y.t ?? -1) - (x.t ?? -1) || (y.b ?? -1) - (x.b ?? -1) || order.indexOf(x.so) - order.indexOf(y.so)); // bằng điểm: ưu tiên điểm BGK
   const topT = rk[0]?.t;
   const rank = rk.map((r, i) => `<tr class="${r.t == null ? 'is-none' : ''}"><td class="bc-rk__n">${r.t == null ? '' : i + 1}</td>
     <td><b>Team ${pad(r.so)}</b> <small>${esc(area(r.so))}</small></td>
     <td class="num">${r.b != null ? r.b.toFixed(2) : '—'}<small>${r.d.bgk_phieu ? ` · ${r.d.bgk_phieu}` : ''}</small></td>
     <td class="num">${r.c != null ? r.c.toFixed(2) : '—'}<small>${r.d.cbnv_phieu ? ` · ${r.d.cbnv_phieu}` : ''}</small></td>
     <td class="bc-rk__bar"><i style="width:${(r.t || 0) * 10}%"></i></td>
-    <td class="num bc-rk__t">${r.t != null ? r.t.toFixed(2) : '—'}${r.t != null && !r.du ? '<small title="Mới có điểm một bên">tạm</small>' : ''}${r.t != null && r.t === topT ? ' <span class="bc-rk__s">★</span>' : ''}</td></tr>`).join('');
+    <td class="num bc-rk__t">${r.t != null ? (r.t * 10).toFixed(1) : '—'}${r.t != null && !r.du ? '<small title="Mới có điểm một bên">tạm</small>' : ''}${r.t != null && r.t === topT ? ' <span class="bc-rk__s">★</span>' : ''}</td></tr>`).join('');
   const ppl = (s.nguoi || []).filter(m => adminFilter === 'all' || (adminFilter === 'chua_vao' && !m.vao_luc) || (adminFilter === 'chua_cham' && m.vao_luc && !m.so_team));
   const people = ppl.map(m => `<tr><td>${m.team === BGK ? 'BGK' : `Team ${pad(m.team)}`}</td><td>${esc(m.ten)}</td>
     <td>${m.so_team ? `<span class="bc-tag ok">Đã chấm ${m.so_team} Team</span>` : m.vao_luc ? '<span class="bc-tag in">Đã vào</span>' : '<span class="bc-tag">Chưa vào</span>'}</td>
@@ -397,7 +403,7 @@ function drawAdmin() {
   adm.el.innerHTML = `<div class="bc-adm__in">${head}
     <div class="bc-adm__kpi"><div><span>Đã vào</span><b>${s.da_vao}<small>/${s.tong} người</small></b></div><div><span>Đã chấm</span><b>${s.da_cham}<small>/${s.tong} người</small></b></div><div><span>Đang mở</span><b>${(s.doi || []).filter(d => d.mo).length}<small>/9 Team</small></b></div><div><span>Trạng thái</span><b class="sm">${st.dong ? 'Đã đóng' : 'Đang nhận điểm'}</b></div></div>
     <section class="bc-rk"><div class="bc-ppl__h"><h3>Bảng xếp hạng <span class="bc-live">● Trực tiếp</span></h3></div>
-      <table class="bc-adm__t"><thead><tr><th>#</th><th>Team</th><th class="num">BGK 60%</th><th class="num">CBNV 40%</th><th></th><th class="num">Tổng /10</th></tr></thead><tbody>${rank}</tbody></table>
+      <table class="bc-adm__t"><thead><tr><th>#</th><th>Team</th><th class="num">BGK 60%</th><th class="num">CBNV 40%</th><th></th><th class="num">Chung cuộc /100</th></tr></thead><tbody>${rank}</tbody></table>
       <p class="bc-ppl__n">Tự cập nhật mỗi vài giây. Số nhỏ cạnh điểm là số phiếu. "tạm" = Team mới có điểm của một bên (BGK hoặc CBNV), tổng đang tính theo bên đó.</p></section>
     <div class="bc-adm__body">
       <div><table class="bc-adm__t"><thead><tr><th>TT</th><th>Team</th><th>Chấm điểm</th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>

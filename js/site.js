@@ -473,7 +473,16 @@ function openViewer(t) {
 }
 
 /* ---------- hiệu ứng theo cuộn ---------- */
-const GROUND = { dark: [11, 21, 38], light: [238, 243, 249] };  // nền tối navy đêm, nền sáng xanh băng
+const GROUNDS = { dark: { dark: [11, 21, 38], light: [238, 243, 249] }, bright: { dark: [35, 82, 150], light: [250, 252, 255] } }; // 2 chế độ màu (09/12): đêm navy / tươi sáng
+let GROUND = GROUNDS[document.documentElement.dataset.theme === 'bright' ? 'bright' : 'dark'];
+function initTheme(onChange) {
+  const b = document.getElementById('theme-tg'); if (!b) return;
+  const set = v => { const on = v === 'bright'; if (on) document.documentElement.dataset.theme = 'bright'; else delete document.documentElement.dataset.theme;
+    GROUND = GROUNDS[on ? 'bright' : 'dark']; b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Chuyển về màu đêm' : 'Chuyển sang màu tươi sáng';
+    try { localStorage.setItem('hk_theme', on ? 'bright' : 'dark'); } catch {} onChange?.(); };
+  b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'bright'));
+  b.onclick = () => set(document.documentElement.dataset.theme === 'bright' ? 'dark' : 'bright');
+}
 function scrollFx() {
   const secs = $$('main > .sec');
   const nav = $('#nav'), links = $$('.nav__links a'), fill = $('#road-fill'), road = $('#road');
@@ -516,6 +525,7 @@ function scrollFx() {
   }
   const on = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', on, { passive: true }); addEventListener('resize', on); frame();
+  initTheme(on);
 }
 
 function reveal() {
