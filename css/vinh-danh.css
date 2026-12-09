@@ -164,3 +164,5 @@
 .sched__dl{display:inline-flex;align-items:center;gap:8px;margin:2px 10px 10px 0;padding:5px 14px 5px 8px;border-radius:999px;font-size:14.5px;font-weight:600;color:#fff;background:linear-gradient(90deg,rgba(255,107,61,.3),rgba(255,62,165,.3));border:1px solid rgba(255,160,90,.55)}
 .sched__dl b{color:#FFC94D}
 .sched__dl img{width:26px;height:26px}
+.sched__dln{display:inline-block;vertical-align:middle;margin-top:-8px!important;font-size:13.5px;color:rgba(232,238,247,.72);margin:0 0 10px}
+.sched__dln::after{content:"";display:block;height:10px}
