@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/challenge.css?v=20261201e">
 <link rel="stylesheet" href="css/tieu-chi.css?v=20261209c">
-<link rel="stylesheet" href="css/vinh-danh.css?v=20261209c">
+<link rel="stylesheet" href="css/vinh-danh.css?v=20261209d">
 <link rel="stylesheet" href="css/binh-chon.css?v=20261209b">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -29,15 +29,14 @@
       <span>HR Day Hackathon <b>2026</b></span>
     </a>
     <nav class="nav__links" aria-label="Mục chính">
-      <a href="#challenge">Challenge</a>
-      <a href="#vinh-danh">Vinh danh</a>
       <a href="#lo-trinh">Lộ trình</a>
       <a href="#cac-doi">Các Team</a>
+      <a href="#challenge">Challenge</a>
+      <a href="#vinh-danh">Vinh danh</a>
+      <a href="#hr-day">HR Day</a>
+      <a href="#lich-trinh-bay">Lịch trình</a>
       <a href="#tieu-chi">Tiêu chí</a>
       <a href="#binh-chon">Bình chọn</a>
-      <a href="#xep-hang">Xếp hạng</a>
-      <a href="#cap-nhat">Nhật ký</a>
-      <a href="#hr-day">HR Day</a>
     </nav>
     <button type="button" class="theme-tg" id="theme-tg" aria-pressed="false" title="Đổi bảng màu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 004-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg><span class="sr-only">Đổi bảng màu</span></button>
     <a class="btn btn--gold btn--sm" href="#cac-doi">Xem các Team</a>
@@ -75,139 +74,6 @@
         </div>
         <figcaption><span class="eyebrow eyebrow--s">Khởi động</span> Video kickoff · 05/11/2026</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <!-- 1a · CHALLENGE #1 · TEAM REVEAL (dữ liệu: data/challenge.json) -->
-  <section class="sec sec--chal" id="challenge" data-ground="light">
-    <div class="wrap">
-      <header class="sec__head sec__head--row">
-        <div>
-          <p class="eyebrow rv" data-ed="html:challenge.1">Challenge #1 · 19/11 – 29/11</p>
-          <h2 class="h2 rv" data-ed="html:challenge.2">Team <mark class="hl">Reveal</mark></h2>
-        </div>
-        <p class="sub rv" data-ed="html:challenge.3">Mỗi Team quay một video 1 – 1,5 phút: giới thiệu thành viên, “siêu năng lực” của từng người, chốt bằng slogan và hé lộ chút chút về chủ đề.</p>
-      </header>
-      <div class="chal">
-        <figure class="chal__media rv">
-          <div class="vcard">
-            <video id="chal-video" muted loop playsinline preload="none" aria-label="Video thông báo Challenge #1 Team Reveal"
-                   data-src="media/challenge1.mp4" data-src-mobile="media/challenge1-m.mp4"
-                   poster="media/challenge1-poster.webp" data-poster-mobile="media/challenge1-poster-m.webp"></video>
-            <button class="vcard__play" type="button" aria-label="Phát video thông báo có tiếng">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-            </button>
-          </div>
-          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Bấm nút phát để nghe có tiếng</figcaption>
-        </figure>
-        <div class="chal__info rv">
-          <ol class="chal__steps">
-            <li><b>01</b><div><h3 data-ed="html:challenge.4">Thành viên</h3><p data-ed="html:challenge.5">Ai là ai trong Team?</p></div></li>
-            <li><b>02</b><div><h3 data-ed="html:challenge.6">Thế mạnh</h3><p data-ed="html:challenge.7">“Siêu năng lực” của từng người</p></div></li>
-            <li><b>03</b><div><h3 data-ed="html:challenge.8">Slogan + hé lộ</h3><p data-ed="html:challenge.9">Câu chốt và gợi ý chút chút về chủ đề</p></div></li>
-          </ol>
-          <div class="chal__due">
-            <span class="eyebrow eyebrow--s">Hạn nộp</span>
-            <strong data-ed="html:challenge.10">Hết Chủ nhật 29/11</strong>
-            <span class="chal__left" id="chal-left" aria-live="off"></span>
-          </div>
-          <p class="chal__note" data-ed="html:challenge.11">Quay bằng điện thoại cũng được. Quay xong, gửi video về Ban tổ chức. <b>Có giải thưởng!</b></p>
-        </div>
-      </div>
-      <!-- Challenge #2 (video: data/challenge.json > challenge2.video) -->
-      <div class="c2" id="challenge-2">
-        <header class="sec__head sec__head--row">
-          <div>
-            <p class="eyebrow rv" data-ed="html:challenge2.1">Challenge #2</p>
-            <h2 class="h2 rv" data-ed="html:challenge2.2">Đoán &amp; <mark class="hl">Bình chọn</mark></h2>
-          </div>
-          <p class="sub rv" data-ed="html:challenge2.3">Đoán sản phẩm mỗi Team và bình chọn video Team ấn tượng nhất. Xem video của các Team ngay bên dưới rồi tham gia.</p>
-        </header>
-        <div class="chal">
-          <figure class="chal__media rv">
-            <div class="c2__video" id="c2-video"><div class="tv-empty">Video Challenge #2 sẽ được cập nhật tại đây.</div></div>
-            <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Video hướng dẫn Challenge #2</figcaption>
-          </figure>
-          <div class="chal__info rv">
-            <ol class="chal__steps">
-              <li><b>01</b><div><h3 data-ed="html:challenge2.4">Đoán sản phẩm mỗi Team</h3><p data-ed="html:challenge2.5">Bấm vào video từng Team ở phía dưới để xem, rồi chọn 1 trong 4 đáp án.</p><p class="chal__prize" data-ed="html:challenge2.12">Thưởng người đúng nhiều nhất, trong thời gian nhanh nhất.</p></div></li>
-              <li><b>02</b><div><h3 data-ed="html:challenge2.6">Bình chọn video ấn tượng</h3><p data-ed="html:challenge2.7">Bấm ☆ dưới video bạn thấy ấn tượng nhất.</p><p class="chal__prize" data-ed="html:challenge2.13">Thưởng Team được bình chọn nhiều nhất.</p></div></li>
-              <li><b>03</b><div><h3 data-ed="html:challenge2.8">Đoán số người chọn giống bạn</h3><p data-ed="html:challenge2.9">Khi bấm ☆, nhập số người bạn đoán cũng chọn video đó (tính cả bạn).</p><p class="chal__prize" data-ed="html:challenge2.14">Thưởng người chọn đúng video được bình chọn nhiều nhất và đoán gần số người nhất.</p></div></li>
-            </ol>
-            <div class="chal__due">
-              <span class="eyebrow eyebrow--s">Hạn bình chọn</span>
-              <strong id="c2-due" data-ed="html:challenge2.10">15h00 Thứ Tư, 02/12/2026</strong>
-              <span class="chal__left" id="c2-count"></span>
-            </div>
-            <p class="chal__note" data-ed="html:challenge2.11">Không đoán, không chọn cho Team của mình. Mỗi Team đoán một lần, video ấn tượng chọn một lần, gửi rồi không đổi được. Kết quả bằng nhau thì ai gửi sớm hơn đứng trên. <b>Đáp án công bố sau khi các Team trình bày.</b></p>
-          </div>
-        </div>
-        <div class="c2__crit rv">
-          <h3 class="h3" data-ed="html:challenge2.15">Một số tiêu chí tham khảo khi bạn bình chọn video</h3>
-          <ol>
-            <li><b>1</b><h4 data-ed="html:challenge2.16">Sáng tạo</h4><p data-ed="html:challenge2.17">Ý tưởng độc đáo, cách kể chuyện thú vị.</p></li>
-            <li><b>2</b><h4 data-ed="html:challenge2.18">Chất lượng truyền tải</h4><p data-ed="html:challenge2.19">Màu sắc đẹp, hình ảnh rõ nét, chuyển động mượt mà.</p></li>
-            <li><b>3</b><h4 data-ed="html:challenge2.20">Rõ ràng</h4><p data-ed="html:challenge2.21">Người xem nhận ra từng thành viên, điểm thú vị của mỗi người, và thấy được sự liên quan, hé lộ về chủ đề.</p></li>
-            <li><b>4</b><h4 data-ed="html:challenge2.22">Độ khó</h4><p data-ed="html:challenge2.23">Video được đầu tư nhiều thời gian, tâm sức và có ứng dụng AI.</p></li>
-          </ol>
-        </div>
-        <div class="chal__gal">
-          <div class="chal__galhead">
-            <h3 class="h3" data-ed="html:challenge.12">Video của các Team</h3>
-            <span class="chal__count" id="chal-count"></span>
-          </div>
-          <div class="chal__who" id="chal-who"></div>
-          <div class="chal__grid" id="chal-grid"></div>
-        </div>
-        <div class="chal__results" id="chal-play" hidden></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1b · VINH DANH CHALLENGE #2 (video + ảnh: data/challenge.json > challenge2.ket_qua) -->
-  <section class="sec sec--win" id="vinh-danh" data-ground="dark">
-    <div class="wrap">
-      <header class="sec__head sec__head--row">
-        <div>
-          <p class="eyebrow rv" data-ed="html:vinh-danh.1">Kết quả Challenge #2</p>
-          <h2 class="h2 rv" data-ed="html:vinh-danh.2">Vinh danh <mark class="hl">người thắng cuộc</mark></h2>
-        </div>
-        <p class="sub rv" data-ed="html:vinh-danh.3">Cảm ơn mọi người đã xem, đoán và bình chọn cho video của các Team. Chúc mừng những gương mặt về đích của Challenge #2.</p>
-      </header>
-      <div class="win">
-        <article class="win__top rv">
-          <span class="win__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8l4 3 4-6 4 6 4-3-2 10H6z" fill="currentColor"/><rect x="6" y="19.5" width="12" height="1.8" rx=".9" fill="currentColor"/></svg></span>
-          <p class="win__label" data-ed="html:vinh-danh.4">Team chiến thắng</p>
-          <h3 class="win__team" data-ed="html:vinh-danh.5">Team 03</h3>
-          <p class="win__desc" data-ed="html:vinh-danh.6">Video ấn tượng nhất với 19 phiếu bình chọn</p>
-          <ul class="win__members" id="win-members" data-team="3"></ul>
-        </article>
-        <article class="win__card rv">
-          <span class="win__no">6/8</span>
-          <p class="win__label" data-ed="html:vinh-danh.7">Giải dự đoán đúng chủ đề</p>
-          <h3 class="win__name" data-ed="html:vinh-danh.8">Nguyễn Thanh Thủy</h3>
-          <p class="win__meta" data-ed="html:vinh-danh.9">Team 04 · THG</p>
-          <p class="win__why" data-ed="html:vinh-danh.14">Đoán đúng chủ đề 6/8 Team, về đích sớm nhất.</p>
-        </article>
-        <article class="win__card rv">
-          <span class="win__no">20 ≈ 19</span>
-          <p class="win__label" data-ed="html:vinh-danh.10">Giải dự đoán đúng Team thắng cuộc</p>
-          <h3 class="win__name" data-ed="html:vinh-danh.11">Nguyễn Thu Thủy</h3>
-          <p class="win__meta" data-ed="html:vinh-danh.12">Team 08 · THFC</p>
-          <p class="win__why" data-ed="html:vinh-danh.15">Chọn đúng Team 03, đoán 20 phiếu (thực tế 19), gửi sớm nhất.</p>
-        </article>
-      </div>
-      <div class="win__media" id="win-media" hidden>
-        <figure class="win__video" id="win-video" hidden>
-          <div class="win__frame" id="win-player"></div>
-          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Video công bố kết quả Challenge #2</figcaption>
-        </figure>
-        <div class="win__gal" id="win-gal" hidden>
-          <h3 class="h3" data-ed="html:vinh-danh.13">Bảng đoán chủ đề</h3>
-          <p class="win__hint">Bấm vào ảnh để xem cỡ lớn.</p>
-          <div class="win__grid" id="win-grid"></div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -267,6 +133,213 @@
     </div>
   </section>
 
+  <!-- 1a · CHALLENGE #1 · TEAM REVEAL (dữ liệu: data/challenge.json) -->
+  <section class="sec sec--chal" id="challenge" data-ground="light">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:challenge.1">Challenge #1 · 19/11 – 29/11</p>
+          <h2 class="h2 rv" data-ed="html:challenge.2">Team <mark class="hl">Reveal</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:challenge.3">Mỗi Team quay một video 1 – 1,5 phút: giới thiệu thành viên, “siêu năng lực” của từng người, chốt bằng slogan và hé lộ chút chút về chủ đề.</p>
+      </header>
+      <div class="chal">
+        <figure class="chal__media rv">
+          <div class="vcard">
+            <video id="chal-video" muted loop playsinline preload="none" aria-label="Video thông báo Challenge #1 Team Reveal"
+                   data-src="media/challenge1.mp4" data-src-mobile="media/challenge1-m.mp4"
+                   poster="media/challenge1-poster.webp" data-poster-mobile="media/challenge1-poster-m.webp"></video>
+            <button class="vcard__play" type="button" aria-label="Phát video thông báo có tiếng">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Bấm nút phát để nghe có tiếng</figcaption>
+        </figure>
+        <div class="chal__info rv">
+          <ol class="chal__steps">
+            <li><b>01</b><div><h3 data-ed="html:challenge.4">Thành viên</h3><p data-ed="html:challenge.5">Ai là ai trong Team?</p></div></li>
+            <li><b>02</b><div><h3 data-ed="html:challenge.6">Thế mạnh</h3><p data-ed="html:challenge.7">“Siêu năng lực” của từng người</p></div></li>
+            <li><b>03</b><div><h3 data-ed="html:challenge.8">Slogan + hé lộ</h3><p data-ed="html:challenge.9">Câu chốt và gợi ý chút chút về chủ đề</p></div></li>
+          </ol>
+          <div class="chal__due">
+            <span class="eyebrow eyebrow--s">Hạn nộp</span>
+            <strong data-ed="html:challenge.10">Hết Chủ nhật 29/11</strong>
+            <span class="chal__left" id="chal-left" aria-live="off"></span>
+          </div>
+          <p class="chal__note" data-ed="html:challenge.11">Quay bằng điện thoại cũng được. Quay xong, gửi video về Ban tổ chức. <b>Có giải thưởng!</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1b · VIDEO CỦA CÁC TEAM -->
+  <section class="sec sec--chal sec--vids" id="video-team" data-ground="light">
+    <div class="wrap">
+      <div class="chal__gal">
+          <div class="chal__galhead">
+            <div><p class="eyebrow">Challenge #1 · Kết quả</p><h2 class="h2" data-ed="html:challenge.12">Video của các Team</h2></div>
+            <span class="chal__count" id="chal-count"></span>
+          </div>
+          <div class="chal__who" id="chal-who"></div>
+          <div class="chal__grid" id="chal-grid"></div>
+        </div>
+    </div>
+  </section>
+
+  <!-- 1c · CHALLENGE #2 -->
+  <section class="sec sec--chal" id="challenge-2" data-ground="light">
+    <div class="wrap">
+      <!-- Challenge #2 (video: data/challenge.json > challenge2.video) -->
+        <header class="sec__head sec__head--row">
+          <div>
+            <p class="eyebrow rv" data-ed="html:challenge2.1">Challenge #2</p>
+            <h2 class="h2 rv" data-ed="html:challenge2.2">Đoán &amp; <mark class="hl">Bình chọn</mark></h2>
+          </div>
+          <p class="sub rv" data-ed="html:challenge2.3">Đoán sản phẩm mỗi Team và bình chọn video Team ấn tượng nhất. Xem video của các Team ngay bên dưới rồi tham gia.</p>
+        </header>
+        <div class="chal">
+          <figure class="chal__media rv">
+            <div class="c2__video" id="c2-video"><div class="tv-empty">Video Challenge #2 sẽ được cập nhật tại đây.</div></div>
+            <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Video hướng dẫn Challenge #2</figcaption>
+          </figure>
+          <div class="chal__info rv">
+            <ol class="chal__steps">
+              <li><b>01</b><div><h3 data-ed="html:challenge2.4">Đoán sản phẩm mỗi Team</h3><p data-ed="html:challenge2.5">Bấm vào video từng Team ở phía dưới để xem, rồi chọn 1 trong 4 đáp án.</p><p class="chal__prize" data-ed="html:challenge2.12">Thưởng người đúng nhiều nhất, trong thời gian nhanh nhất.</p></div></li>
+              <li><b>02</b><div><h3 data-ed="html:challenge2.6">Bình chọn video ấn tượng</h3><p data-ed="html:challenge2.7">Bấm ☆ dưới video bạn thấy ấn tượng nhất.</p><p class="chal__prize" data-ed="html:challenge2.13">Thưởng Team được bình chọn nhiều nhất.</p></div></li>
+              <li><b>03</b><div><h3 data-ed="html:challenge2.8">Đoán số người chọn giống bạn</h3><p data-ed="html:challenge2.9">Khi bấm ☆, nhập số người bạn đoán cũng chọn video đó (tính cả bạn).</p><p class="chal__prize" data-ed="html:challenge2.14">Thưởng người chọn đúng video được bình chọn nhiều nhất và đoán gần số người nhất.</p></div></li>
+            </ol>
+            <div class="chal__due">
+              <span class="eyebrow eyebrow--s">Hạn bình chọn</span>
+              <strong id="c2-due" data-ed="html:challenge2.10">15h00 Thứ Tư, 02/12/2026</strong>
+              <span class="chal__left" id="c2-count"></span>
+            </div>
+            <p class="chal__note" data-ed="html:challenge2.11">Không đoán, không chọn cho Team của mình. Mỗi Team đoán một lần, video ấn tượng chọn một lần, gửi rồi không đổi được. Kết quả bằng nhau thì ai gửi sớm hơn đứng trên. <b>Đáp án công bố sau khi các Team trình bày.</b></p>
+          </div>
+        </div>
+        <div class="c2__crit rv">
+          <h3 class="h3" data-ed="html:challenge2.15">Một số tiêu chí tham khảo khi bạn bình chọn video</h3>
+          <ol>
+            <li><b>1</b><h4 data-ed="html:challenge2.16">Sáng tạo</h4><p data-ed="html:challenge2.17">Ý tưởng độc đáo, cách kể chuyện thú vị.</p></li>
+            <li><b>2</b><h4 data-ed="html:challenge2.18">Chất lượng truyền tải</h4><p data-ed="html:challenge2.19">Màu sắc đẹp, hình ảnh rõ nét, chuyển động mượt mà.</p></li>
+            <li><b>3</b><h4 data-ed="html:challenge2.20">Rõ ràng</h4><p data-ed="html:challenge2.21">Người xem nhận ra từng thành viên, điểm thú vị của mỗi người, và thấy được sự liên quan, hé lộ về chủ đề.</p></li>
+            <li><b>4</b><h4 data-ed="html:challenge2.22">Độ khó</h4><p data-ed="html:challenge2.23">Video được đầu tư nhiều thời gian, tâm sức và có ứng dụng AI.</p></li>
+          </ol>
+        </div>
+        <div class="chal__results" id="chal-play" hidden></div>
+    </div>
+  </section>
+
+  <!-- 1b · VINH DANH CHALLENGE #2 (video + ảnh: data/challenge.json > challenge2.ket_qua) -->
+  <section class="sec sec--win" id="vinh-danh" data-ground="dark">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow rv" data-ed="html:vinh-danh.1">Kết quả Challenge #2</p>
+          <h2 class="h2 rv" data-ed="html:vinh-danh.2">Vinh danh <mark class="hl">người thắng cuộc</mark></h2>
+        </div>
+        <p class="sub rv" data-ed="html:vinh-danh.3">Cảm ơn mọi người đã xem, đoán và bình chọn cho video của các Team. Chúc mừng những gương mặt về đích của Challenge #2.</p>
+      </header>
+      <div class="win">
+        <article class="win__top rv">
+          <span class="win__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8l4 3 4-6 4 6 4-3-2 10H6z" fill="currentColor"/><rect x="6" y="19.5" width="12" height="1.8" rx=".9" fill="currentColor"/></svg></span>
+          <p class="win__label" data-ed="html:vinh-danh.4">Team chiến thắng</p>
+          <h3 class="win__team" data-ed="html:vinh-danh.5">Team 03</h3>
+          <p class="win__desc" data-ed="html:vinh-danh.6">Video ấn tượng nhất với 19 phiếu bình chọn</p>
+          <ul class="win__members" id="win-members" data-team="3"></ul>
+        </article>
+        <article class="win__card rv">
+          <span class="win__no">6/8</span>
+          <p class="win__label" data-ed="html:vinh-danh.7">Giải dự đoán đúng chủ đề</p>
+          <h3 class="win__name" data-ed="html:vinh-danh.8">Nguyễn Thanh Thủy</h3>
+          <p class="win__meta" data-ed="html:vinh-danh.9">Team 04 · THG</p>
+          <p class="win__why" data-ed="html:vinh-danh.14">Đoán đúng chủ đề 6/8 Team, về đích sớm nhất.</p>
+        </article>
+        <article class="win__card rv">
+          <span class="win__no">20 ≈ 19</span>
+          <p class="win__label" data-ed="html:vinh-danh.10">Giải dự đoán đúng Team thắng cuộc</p>
+          <h3 class="win__name" data-ed="html:vinh-danh.11">Nguyễn Thu Thủy</h3>
+          <p class="win__meta" data-ed="html:vinh-danh.12">Team 08 · THFC</p>
+          <p class="win__why" data-ed="html:vinh-danh.15">Chọn đúng Team 03, đoán 20 phiếu (thực tế 19), gửi sớm nhất.</p>
+        </article>
+      </div>
+      <div class="win__media" id="win-media" hidden>
+        <figure class="win__video" id="win-video" hidden>
+          <div class="win__frame" id="win-player"></div>
+          <figcaption><span class="eyebrow eyebrow--s">Thông báo</span> Video công bố kết quả Challenge #2</figcaption>
+        </figure>
+        <div class="win__gal" id="win-gal" hidden>
+          <h3 class="h3" data-ed="html:vinh-danh.13">Bảng đoán chủ đề</h3>
+          <p class="win__hint">Bấm vào ảnh để xem cỡ lớn.</p>
+          <div class="win__grid" id="win-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · HR DAY: giới thiệu + video nước rút -->
+  <section class="sec sec--close" id="hr-day" data-ground="dark">
+    <div class="wrap close close--split">
+      <div class="close__l">
+      <p class="eyebrow rv" data-ed="html:hr-day.1">15 · 12 · 2026</p>
+      <h2 class="h1 h1--close rv" data-ed="html:hr-day.2">HR Day.<br>Các Team <mark class="hl">trình bày.</mark></h2>
+      <p class="lede rv" id="close-lede"></p>
+      <div class="count rv" id="countdown" aria-live="off">
+        <div><b id="cd-d">--</b><span>ngày</span></div>
+        <div><b id="cd-h">--</b><span>giờ</span></div>
+        <div><b id="cd-m">--</b><span>phút</span></div>
+      </div>
+      <p class="sr-only" id="cd-sr"></p>
+      <div class="hero__cta rv">
+        <a class="btn btn--gold" href="hr-day-2026.ics" download>Thêm vào lịch</a>
+        <a class="btn btn--ghost" href="#cac-doi">Xem lại các Team</a>
+      </div>
+      </div>
+      <div class="close__r">
+      <!-- Video giai đoạn nước rút (07/12/2026) -->
+      <figure class="sprint rv" id="nuoc-rut">
+        <p class="eyebrow" data-ed="html:hr-day.3">Giai đoạn nước rút</p>
+        <h3 class="sprint__h" data-ed="html:hr-day.4">Tuần cuối trước HR Day: tăng tốc sản phẩm, chuẩn bị trình bày</h3>
+        <div class="sprint__frame">
+          <video src="media/nuoc-rut.mp4" poster="media/nuoc-rut-poster.webp" controls playsinline preload="none" aria-label="Video giai đoạn nước rút HR Hackathon 2026"></video>
+        </div>
+        <figcaption class="sprint__meta" data-ed="html:hr-day.5"><span>Nộp slide trước <b>12h00 Thứ Sáu, 11/12</b></span><span>HR Day <b>15/12</b></span></figcaption>
+      </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · LỊCH TRÌNH BÀY -->
+  <section class="sec sec--sched" id="lich-trinh-bay" data-ground="dark">
+    <div class="wrap">
+      <!-- Lịch trình bày + cách chấm (09/12/2026, thứ tự theo bốc thăm 07/12) -->
+      <div class="sched rv" id="thu-tu">
+        <p class="eyebrow" data-ed="html:hr-day.6">Lịch trình bày</p>
+        <h3 class="sprint__h" data-ed="html:hr-day.7">9 Team · mỗi Team 30 phút · thứ tự theo bốc thăm</h3>
+        <div class="sched__flow">
+          <div class="sched__st"><img src="media/ic/clapper_board.webp" alt="" width="52" height="52"><span>Video giới thiệu Team</span></div>
+          <div class="sched__st"><img src="media/ic/laptop.webp" alt="" width="52" height="52"><span>Thuyết trình</span></div>
+          <div class="sched__st"><img src="media/ic/light_bulb.webp" alt="" width="52" height="52"><span>Dùng thử<em>nếu có</em></span></div>
+          <div class="sched__st"><img src="media/ic/speech_balloon.webp" alt="" width="52" height="52"><span>Hỏi đáp<em>nếu có</em></span></div>
+          <div class="sched__st sched__st--bgk"><img src="media/ic/star.webp" alt="" width="52" height="52"><span>BGK nhận xét, phản hồi</span></div>
+        </div>
+        <div class="sched__brace"><span>25 phút · Team chủ động chia thời gian</span><span>5 phút</span></div>
+        <div class="sched__days">
+          <div class="sched__day"><h4><img src="media/ic/sun.webp" alt="" width="36" height="36">Buổi sáng<small>từ 10h30</small></h4><ol>
+            <li><i>1</i><b>Team 02<small>C&amp;B</small></b><span>10:30</span></li><li><i>2</i><b>Team 01<small>C&amp;B</small></b><span>11:00</span></li><li><i>3</i><b>Team 06<small>L&amp;D</small></b><span>11:30</span></li></ol></div>
+          <div class="sched__day"><h4><img src="media/ic/sunset.webp" alt="" width="36" height="36">Buổi chiều<small>từ 13h30</small></h4><ol>
+            <li><i>4</i><b>Team 03<small>C&amp;B</small></b><span>13:30</span></li><li><i>5</i><b>Team 05<small>Tuyển dụng</small></b><span>14:00</span></li><li><i>6</i><b>Team 04<small>Tuyển dụng</small></b><span>14:30</span></li><li class="is-tb"><i><img src="media/ic/hot_beverage.webp" alt="" width="30" height="30"></i><b>Teabreak</b><span>15:00–15:15</span></li><li><i>7</i><b>Team 08<small>HRBP</small></b><span>15:15</span></li><li><i>8</i><b>Team 09<small>Định biên</small></b><span>15:45</span></li><li><i>9</i><b>Team 07<small>L&amp;D</small></b><span>16:15</span></li></ol></div>
+        </div>
+        <p class="order__note" data-ed="html:hr-day.8">Giờ dự kiến, có thể lệch vài phút theo chương trình · <a href="data/img/thu-tu-trinh-bay.webp" target="_blank" rel="noopener">Xem ảnh bốc thăm</a></p>
+        <div class="sched__qr">
+          <img class="sched__code" src="media/qr-cham-diem.svg" alt="Mã QR mở trang chấm điểm" width="150" height="150">
+          <div><h4><img src="media/ic/mobile_phone.webp" alt="" width="36" height="36">Quét mã để chấm điểm</h4>
+            <p>Chọn <b>tên của bạn</b>, nhập <b>mật khẩu đã gửi qua email</b>. Đăng nhập được trên cả điện thoại và máy tính.</p>
+            <a class="btn btn--gold btn--sm" href="#binh-chon">Mở phần chấm điểm</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 4 · TIÊU CHÍ (dữ liệu: data/program.json > co_cau_diem, tieu_chi, thang_diem) -->
   <section class="sec sec--criteria sec--galaxy" id="tieu-chi" data-ground="dark">
     <div class="wrap">
@@ -305,11 +378,15 @@
         <p class="sub rv">Team nào trình bày xong sẽ được mở. Kéo thanh điểm cho 3 tiêu chí, sửa được tới khi Ban tổ chức đóng.</p>
       </header>
       <div id="bc-app"></div>
+      <footer class="foot">
+        <span>HR Day Hackathon 2026 · Khối HR Tập đoàn TH</span>
+        <span id="foot-updated"></span>
+      </footer>
     </div>
   </section>
 
   <!-- 5b · BẢNG XẾP HẠNG -->
-  <section class="sec sec--rank" id="xep-hang" data-ground="dark">
+  <section class="sec sec--rank" id="xep-hang" hidden data-ground="dark">
     <div class="wrap">
       <header class="sec__head sec__head--row">
         <div>
@@ -323,7 +400,7 @@
   </section>
 
   <!-- 5 · CẬP NHẬT -->
-  <section class="sec sec--log" id="cap-nhat" data-ground="light">
+  <section class="sec sec--log" id="cap-nhat" hidden data-ground="light">
     <div class="wrap">
       <header class="sec__head sec__head--row">
         <div>
@@ -333,64 +410,6 @@
         <p class="sub rv" data-ed="html:cap-nhat.3">Ảnh và tin tiến độ chỉ ghi lại hành trình, không lộ chủ đề của Team nào.</p>
       </header>
       <ol class="log" id="log"></ol>
-    </div>
-  </section>
-
-  <!-- 6 · HR DAY -->
-  <section class="sec sec--close" id="hr-day" data-ground="dark">
-    <div class="wrap close">
-      <p class="eyebrow rv" data-ed="html:hr-day.1">15 · 12 · 2026</p>
-      <h2 class="h1 h1--close rv" data-ed="html:hr-day.2">HR Day.<br>Các Team <mark class="hl">trình bày.</mark></h2>
-      <p class="lede rv" id="close-lede"></p>
-      <div class="count rv" id="countdown" aria-live="off">
-        <div><b id="cd-d">--</b><span>ngày</span></div>
-        <div><b id="cd-h">--</b><span>giờ</span></div>
-        <div><b id="cd-m">--</b><span>phút</span></div>
-      </div>
-      <p class="sr-only" id="cd-sr"></p>
-      <div class="hero__cta rv">
-        <a class="btn btn--gold" href="hr-day-2026.ics" download>Thêm vào lịch</a>
-        <a class="btn btn--ghost" href="#cac-doi">Xem lại các Team</a>
-      </div>
-      <!-- Lịch trình bày + cách chấm (09/12/2026, thứ tự theo bốc thăm 07/12) -->
-      <div class="sched rv" id="thu-tu">
-        <p class="eyebrow" data-ed="html:hr-day.6">Lịch trình bày</p>
-        <h3 class="sprint__h" data-ed="html:hr-day.7">9 Team · mỗi Team 30 phút · thứ tự theo bốc thăm</h3>
-        <div class="sched__flow">
-          <div class="sched__st"><img src="media/ic/clapper_board.webp" alt="" width="52" height="52"><span>Video giới thiệu Team</span></div>
-          <div class="sched__st"><img src="media/ic/laptop.webp" alt="" width="52" height="52"><span>Thuyết trình</span></div>
-          <div class="sched__st"><img src="media/ic/light_bulb.webp" alt="" width="52" height="52"><span>Dùng thử<em>nếu có</em></span></div>
-          <div class="sched__st"><img src="media/ic/speech_balloon.webp" alt="" width="52" height="52"><span>Hỏi đáp<em>nếu có</em></span></div>
-          <div class="sched__st sched__st--bgk"><img src="media/ic/star.webp" alt="" width="52" height="52"><span>BGK nhận xét, phản hồi</span></div>
-        </div>
-        <div class="sched__brace"><span>25 phút · Team chủ động chia thời gian</span><span>5 phút</span></div>
-        <div class="sched__days">
-          <div class="sched__day"><h4><img src="media/ic/sun.webp" alt="" width="36" height="36">Buổi sáng<small>từ 10h30</small></h4><ol>
-            <li><i>1</i><b>Team 02<small>C&amp;B</small></b><span>10:30</span></li><li><i>2</i><b>Team 01<small>C&amp;B</small></b><span>11:00</span></li><li><i>3</i><b>Team 06<small>L&amp;D</small></b><span>11:30</span></li></ol></div>
-          <div class="sched__day"><h4><img src="media/ic/sunset.webp" alt="" width="36" height="36">Buổi chiều<small>từ 13h30</small></h4><ol>
-            <li><i>4</i><b>Team 03<small>C&amp;B</small></b><span>13:30</span></li><li><i>5</i><b>Team 05<small>Tuyển dụng</small></b><span>14:00</span></li><li><i>6</i><b>Team 04<small>Tuyển dụng</small></b><span>14:30</span></li><li class="is-tb"><i><img src="media/ic/hot_beverage.webp" alt="" width="30" height="30"></i><b>Teabreak</b><span>15:00–15:15</span></li><li><i>7</i><b>Team 08<small>HRBP</small></b><span>15:15</span></li><li><i>8</i><b>Team 09<small>Định biên</small></b><span>15:45</span></li><li><i>9</i><b>Team 07<small>L&amp;D</small></b><span>16:15</span></li></ol></div>
-        </div>
-        <p class="order__note" data-ed="html:hr-day.8">Giờ dự kiến, có thể lệch vài phút theo chương trình · <a href="data/img/thu-tu-trinh-bay.webp" target="_blank" rel="noopener">Xem ảnh bốc thăm</a></p>
-        <div class="sched__qr">
-          <img class="sched__code" src="media/qr-cham-diem.svg" alt="Mã QR mở trang chấm điểm" width="150" height="150">
-          <div><h4><img src="media/ic/mobile_phone.webp" alt="" width="36" height="36">Quét mã để chấm điểm</h4>
-            <p>Chọn <b>tên của bạn</b>, nhập <b>mật khẩu đã gửi qua email</b>. Đăng nhập được trên cả điện thoại và máy tính.</p>
-            <a class="btn btn--gold btn--sm" href="#binh-chon">Mở phần chấm điểm</a></div>
-        </div>
-      </div>
-      <!-- Video giai đoạn nước rút (07/12/2026) -->
-      <figure class="sprint rv" id="nuoc-rut">
-        <p class="eyebrow" data-ed="html:hr-day.3">Giai đoạn nước rút</p>
-        <h3 class="sprint__h" data-ed="html:hr-day.4">Tuần cuối trước HR Day: tăng tốc sản phẩm, chuẩn bị trình bày</h3>
-        <div class="sprint__frame">
-          <video src="media/nuoc-rut.mp4" poster="media/nuoc-rut-poster.webp" controls playsinline preload="none" aria-label="Video giai đoạn nước rút HR Hackathon 2026"></video>
-        </div>
-        <figcaption class="sprint__meta" data-ed="html:hr-day.5"><span>Nộp slide trước <b>12h00 Thứ Sáu, 11/12</b></span><span>HR Day <b>15/12</b></span></figcaption>
-      </figure>
-      <footer class="foot">
-        <span>HR Day Hackathon 2026 · Khối HR Tập đoàn TH</span>
-        <span id="foot-updated"></span>
-      </footer>
     </div>
   </section>
 </main>
