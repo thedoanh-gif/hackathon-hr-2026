@@ -44,16 +44,6 @@ const labelTex = (so, label, hex) => tex((g, w, h) => {
   g.fillStyle = hex === '#F4F6FA' ? '#FFFFFF' : hex; g.font = '500 34px DINRoundOT, system-ui, sans-serif';
   g.fillText(label.length > 16 ? label.slice(0, 15) + '…' : label, w / 2, 150);
 }, 384, 176);
-// nhãn khi rê chuột / chạm vào team: số giữ nguyên cỡ, tên team to gấp 3 (34px → 102px)
-const LABEL_PX = 220; // px canvas trên 1 đơn vị không gian (384px ↔ 1.75)
-const labelFocusTex = (so, label, hex) => tex((g, w, h) => {
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.shadowColor = 'rgba(10,18,30,.85)'; g.shadowBlur = 18;
-  g.fillStyle = '#FFFFFF'; g.font = '700 92px DINRoundOT, system-ui, sans-serif';
-  g.fillText(pad(so), w / 2, 104);
-  g.fillStyle = hex === '#F4F6FA' ? '#FFFFFF' : hex; g.font = '500 102px DINRoundOT, system-ui, sans-serif';
-  g.fillText(label.length > 16 ? label.slice(0, 15) + '…' : label, w / 2, 214);
-}, 1024, 260);
 
 export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobile }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -114,7 +104,6 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
     ring.scale.setScalar(1.25);
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(t.so, t.label, col), depthWrite: false, depthTest: false, transparent: true }));
     label.scale.set(1.75, .8, 1); label.position.y = .95; label.renderOrder = 10;
-    label.userData.tex = label.material.map;
     group.add(glow, core, ring, label);
     scene.add(group);
     // đường thả xuống đáy: giúp mắt đoán độ sâu
@@ -244,8 +233,13 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
     for (const n of nodes) { const s = screenPos(n); if (!s.front) continue; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = n; } }
     return best;
   }
-  // bỏ hộp thông tin: số + tên team đã hiện to ngay trên điểm sáng
-  function showTip() { tip.classList.remove('show'); }
+  function showTip(n, text) {
+    if (!n) { tip.classList.remove('show'); return; }
+    const s = screenPos(n);
+    tip.style.left = s.x + 'px'; tip.style.top = s.y + 'px';
+    tip.innerHTML = `<b>Team ${pad(n.so)}</b> · ${n.t.label}<small><i class="dot" style="--c:${n.t.color}"></i>${n.t.stage} · ${n.t.people} thành viên · ${text}</small>`;
+    tip.classList.add('show');
+  }
   function refreshTargets(px = null, py = null) {
     const focus = selected ?? hovered?.so ?? armed?.so ?? null;
     for (const n of nodes) {
@@ -322,19 +316,8 @@ export function createGalaxy({ stage, canvas, tip, hint, teams, onSelect, isMobi
       n.glow.material.opacity = a;
       n.core.material.opacity = a;
       n.label.material.opacity = (n.alpha < .99 ? .12 + .5 * n.alpha : 1) * near;
-      const big = n.so === (hovered?.so ?? armed?.so) && selected == null;
-      if (big) {
-        const m = n.label.userData.big || (n.label.userData.big = labelFocusTex(n.t.so, n.t.label, n.t.color || '#F4F6FA'));
-        if (n.label.material.map !== m) { n.label.material.map = m; n.label.material.needsUpdate = true; }
-        n.label.material.opacity = near;
-        n.label.scale.set(1024 / LABEL_PX * labelK, 260 / LABEL_PX * labelK, 1);
-        // giữ số đúng chỗ cũ, tên team to ra phía dưới
-        n.label.position.y = .95 * n.scale - (16 + 26) / LABEL_PX * labelK;
-      } else {
-        if (n.label.material.map !== n.label.userData.tex) { n.label.material.map = n.label.userData.tex; n.label.material.needsUpdate = true; }
-        n.label.scale.set(1.75 * labelK, .8 * labelK, 1);
-        n.label.position.y = .95 * n.scale;
-      }
+      n.label.scale.set(1.75 * labelK, .8 * labelK, 1);
+      n.label.position.y = .95 * n.scale;
     }
     dustPts.rotation.y = time * .018;
     const focusSo = selected ?? hovered?.so ?? armed?.so ?? null;
