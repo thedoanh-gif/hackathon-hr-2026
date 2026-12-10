@@ -425,7 +425,7 @@ function selectTeam(so, { fly = false } = {}) {
     <ul class="members">${t.thanh_vien.map(m => `<li><b class="${cap && m.ten === cap ? 'cap' : ''}">${esc(m.ten)}</b><span>${esc(m.don_vi)}</span></li>`).join('')}</ul>
     <div class="tv" id="p-video" data-tv="${t.so}"></div>
     <div class="p-cham" id="p-score" data-so="${t.so}"></div>
-    ${scoreBlock(t.so)}
+    ${published() ? scoreBlock(t.so) : ''}
     <div class="p-actions"><button class="btn btn--gold" type="button" id="btn-content">Xem nội dung của Team</button></div>
     <div class="p-nav"><button type="button" data-step="-1">← Team trước</button><button type="button" data-step="1">Team sau →</button></div>`;
   $('#btn-content').onclick = () => openViewer(t);

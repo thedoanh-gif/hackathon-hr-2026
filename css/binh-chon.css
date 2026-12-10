@@ -269,3 +269,4 @@ html[data-theme=galaxy] .sec[data-ground=dark] mark.hl{--hl:rgba(236,72,153,.45)
 .p-cham .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#B88A2D 0 var(--p),rgba(39,54,74,.14) var(--p) 100%)}
 .p-cham .bc-range::-moz-range-track{background:rgba(39,54,74,.14)}
 html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#F08A3C 0 var(--p),rgba(39,54,74,.14) var(--p) 100%)}
+.p-cham .bc-scale-g{display:none}

@@ -243,10 +243,7 @@ function renderPanel(force) {
   if (!$('.tv__player', box)) box.innerHTML = `<p class="p-h">Video giới thiệu Team</p><div class="tv__player"></div><div class="tv__act"></div>`;
   const player = $('.tv__player', box), m = videoOf(so), key = `${so}|${m?.src || m?.open || ''}`;
   if (force || player.dataset.key !== key) { player.dataset.key = key; player.innerHTML = playerHTML(m, `Video giới thiệu Team ${pad(so)}`, 'Video của Team đang được cập nhật.', 'Mở video của Team'); } // không dựng lại khi đang xem
-  const act = status === 'loading' ? '<p class="tv-msg">Đang tải phần bình chọn…</p>'
-    : !V ? ''
-    : (anyOpen() && !mine ? namePrompt() : hello()) + topicHTML(so) + likeHTML(so);
-  paint($('.tv__act', box), act);
+  paint($('.tv__act', box), ''); // 10/12: ô Team chỉ còn video, phần đoán chủ đề / bình chọn video đã bỏ (chấm điểm nằm ngay dưới)
 }
 
 /* ---------- mục Challenge: lưới video, chọn Team ấn tượng ngay trên thẻ ---------- */

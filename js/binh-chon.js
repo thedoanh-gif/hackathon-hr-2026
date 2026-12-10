@@ -365,7 +365,7 @@ function drawSolo(so = soloSo) {
   const host = document.getElementById('p-score'); if (!host || !so || +host.dataset.so !== so) return;
   if (host.contains(document.activeElement) && document.activeElement.matches('input')) return; // đang kéo/gõ thì thôi
   soloSo = so;
-  const head = `<p class="p-h">Chấm điểm Team ${pad(so)}</p>`;
+  const head = '<p class="p-h">Chấm điểm</p>';
   if (!api) { host.innerHTML = ''; return; }
   host.innerHTML = `${head}<div class="bc-solo">${panel(so)}</div>${me ? '' : ''}<a class="bc-solo__more" href="#binh-chon">Xem điểm bạn đã chấm cả 9 Team →</a>`;
   if (!host.dataset.bound) {
