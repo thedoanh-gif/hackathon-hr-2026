@@ -271,11 +271,11 @@ function render(force) {
 }
 function panel(so) {
   const area = teams.find(t => t.so === so)?.mang || '';
-  const title = `<div class="bc-panel__h bc-panel__h--big"><small>Team</small><h3>${pad(so)} <span>${esc(area)}</span></h3></div>`;
   const sp = st.open[so] && st.sp?.[so];
+  const title = `<div class="bc-panel__h bc-panel__h--big"><small>Team</small><div class="bc-ttl"><h3>${pad(so)} <span>${esc(area)}</span></h3>${sp ? `<b class="bc-ttl__sp">${esc(sp.ten)}</b>` : ''}</div></div>`;
   const g = GIO[so] || '', ca = !g ? '' : g < '12' ? 'sang' : g < '15' ? 'chieu' : 'chieu2';
   const caTen = { sang: 'Buổi sáng', chieu: 'Buổi chiều', chieu2: 'Chiều, sau teabreak' }[ca] || '';
-  const card = sp ? `<div class="bc-sp bc-sp--${ca}"><b class="bc-sp__t">${esc(sp.ten)}</b>${sp.mo_ta ? `<i class="bc-sp__d">${esc(sp.mo_ta)}</i>` : ''}${g ? `<span class="bc-sp__g bc-sp__g--${ca}">Trình bày lúc <b>${g}</b> · ${caTen}</span>` : ''}</div>` : '';
+  const card = sp ? `<div class="bc-sp bc-sp--${ca}">${sp.mo_ta ? `<i class="bc-sp__d">${esc(sp.mo_ta)}</i>` : ''}${g ? `<span class="bc-sp__g bc-sp__g--${ca}">Trình bày lúc <b>${g}</b> · ${caTen}</span>` : ''}</div>` : '';
   if (me && me.team === so) return `${title}<p class="bc-note">Đây là Team của bạn. Bạn chấm các Team còn lại nhé.</p>`;
   if (!st.open[so]) return `${title}<p class="bc-note">Mở chấm điểm sau khi Team ${pad(so)} trình bày (thứ ${order.indexOf(so) + 1}).</p>`;
   const d = myScore(so) || {}, can = canScore(so);

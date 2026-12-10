@@ -273,3 +273,9 @@ html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{backgro
 .fog.is-open .fog__open{display:block;font:700 19px/1.35 var(--serif,inherit);color:var(--primary-deep,#234C87)}
 .fog.is-open .fog__d{display:block;font-size:14px;color:#5B6676;margin-top:4px}
 .p-cham .bc-sp{background:none;border:0;padding:0;margin:0 0 12px}.p-cham .bc-sp__t,.p-cham .bc-sp__d{display:none}.p-cham .bc-sp__g{margin-top:0}
+/* 10/12 b: chủ đề nằm cạnh tiêu đề Team */
+.bc-ttl{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 22px}
+.bc-ttl__sp{font-size:clamp(20px,2.2vw,26px);font-weight:700;color:#fff;line-height:1.25}
+#bc-app .bc-sp{background:none;border:0;padding:0;margin:6px 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#bc-app .bc-sp__d{margin:0;font-size:15.5px}
+#bc-app .bc-sp__g{margin-top:0}
