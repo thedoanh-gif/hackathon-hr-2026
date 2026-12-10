@@ -270,3 +270,6 @@ html[data-theme=galaxy] .sec[data-ground=dark] mark.hl{--hl:rgba(236,72,153,.45)
 .p-cham .bc-range::-moz-range-track{background:rgba(39,54,74,.14)}
 html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#F08A3C 0 var(--p),rgba(39,54,74,.14) var(--p) 100%)}
 .p-cham .bc-scale-g{display:none}
+.fog.is-open .fog__open{display:block;font:700 19px/1.35 var(--serif,inherit);color:var(--primary-deep,#234C87)}
+.fog.is-open .fog__d{display:block;font-size:14px;color:#5B6676;margin-top:4px}
+.p-cham .bc-sp{background:none;border:0;padding:0;margin:0 0 12px}.p-cham .bc-sp__t,.p-cham .bc-sp__d{display:none}.p-cham .bc-sp__g{margin-top:0}

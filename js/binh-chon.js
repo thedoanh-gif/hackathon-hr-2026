@@ -365,6 +365,13 @@ function drawSolo(so = soloSo) {
   const host = document.getElementById('p-score'); if (!host || !so || +host.dataset.so !== so) return;
   if (host.contains(document.activeElement) && document.activeElement.matches('input')) return; // đang kéo/gõ thì thôi
   soloSo = so;
+  // ô "Chủ đề" (đang mờ, bí mật) trong ô Team: hiện chủ đề thật khi BTC đã mở chấm Team này
+  const fog = document.querySelector('#panel-body .fog'), sp = st.open[so] && st.sp?.[so];
+  if (fog) {
+    if (fog.dataset.lock == null) fog.dataset.lock = fog.innerHTML;
+    fog.classList.toggle('is-open', !!sp);
+    fog.innerHTML = sp ? `<span>Chủ đề</span><b class="fog__open">${esc(sp.ten)}</b>${sp.mo_ta ? `<i class="fog__d">${esc(sp.mo_ta)}</i>` : ''}` : fog.dataset.lock;
+  }
   const head = '<p class="p-h">Chấm điểm</p>';
   if (!api) { host.innerHTML = ''; return; }
   host.innerHTML = `${head}<div class="bc-solo">${panel(so)}</div>${me ? '' : ''}<a class="bc-solo__more" href="#binh-chon">Xem điểm bạn đã chấm cả 9 Team →</a>`;
