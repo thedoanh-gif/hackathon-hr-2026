@@ -424,6 +424,7 @@ function selectTeam(so, { fly = false } = {}) {
     <p class="p-h">${t.thanh_vien.length} thành viên</p>
     <ul class="members">${t.thanh_vien.map(m => `<li><b class="${cap && m.ten === cap ? 'cap' : ''}">${esc(m.ten)}</b><span>${esc(m.don_vi)}</span></li>`).join('')}</ul>
     <div class="tv" id="p-video" data-tv="${t.so}"></div>
+    <div class="p-cham" id="p-score" data-so="${t.so}"></div>
     ${scoreBlock(t.so)}
     <div class="p-actions"><button class="btn btn--gold" type="button" id="btn-content">Xem nội dung của Team</button></div>
     <div class="p-nav"><button type="button" data-step="-1">← Team trước</button><button type="button" data-step="1">Team sau →</button></div>`;
@@ -439,6 +440,7 @@ function selectTeam(so, { fly = false } = {}) {
   document.dispatchEvent(new CustomEvent('hk:team', { detail: { so } })); // video.js dựng video và phần bình chọn
   if (galaxy) galaxy.focus(so, fly);
 }
+document.addEventListener('hk:close-panel', () => closePanel());
 function closePanel() {
   const panel = $('#panel'); panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
   $$('#quick button').forEach(b => b.setAttribute('aria-pressed', 'false'));

@@ -248,3 +248,24 @@ html[data-theme=galaxy] .sec[data-ground=dark] mark.hl{--hl:rgba(236,72,153,.45)
 .bc-inf{min-width:220px}.bc-inf b{display:block;font-size:14px}.bc-inf i{display:block;font-size:12.5px;opacity:.7;margin:2px 0 4px}
 .bc-inf input{display:block;width:100%;box-sizing:border-box;margin-bottom:6px;padding:7px 10px;border-radius:8px;border:1px solid rgba(39,54,74,.25);font:inherit;font-size:13.5px}
 .bc-inf span{display:flex;gap:6px;justify-content:flex-end}
+/* 10/12 chấm ngay trong ô Team (nền sáng) */
+.p-cham:empty{display:none}
+.p-cham{margin-top:22px;padding-top:18px;border-top:1px solid rgba(39,54,74,.1)}
+.p-cham .bc-solo .bc-panel__h{display:none}
+.p-cham .bc-sp{background:var(--primary-soft,#EAF2FC);border-color:rgba(35,76,135,.15)}
+.p-cham .bc-sp__t{color:var(--text,#27364A)}.p-cham .bc-sp__d{color:#5B6676}
+.p-cham .bc-sp__g--sang{color:#0E7C93}.p-cham .bc-sp__g--chieu{color:#B4621A}.p-cham .bc-sp__g--chieu2{color:#7B4BA6}
+.p-cham .bc-note{color:#5B6676}
+.p-cham .bc-scale-g{color:#5B6676}.p-cham .bc-scale-g b{color:var(--accent-deep,#9D6F1D)}
+.p-cham .bc-crit legend,.p-cham .bc-crit legend b{color:var(--text,#27364A)}
+.p-cham .bc-crit legend small{color:#6B7280}
+.p-cham .bc-val{background:var(--accent-soft,#F7F0E2);color:var(--accent-deep,#9D6F1D)}
+.p-cham .bc-ticks{color:#8A94A3}
+.p-cham .bc-memo>span{color:var(--text,#27364A)}.p-cham .bc-memo small{color:#6B7280}
+.p-cham .bc-memo__in{background:#fff;color:var(--text,#27364A);border-color:rgba(39,54,74,.2)}
+.p-cham .bc-sum{color:#5B6676;border-color:rgba(39,54,74,.1)}.p-cham .bc-sum b{color:var(--accent-deep,#9D6F1D)}
+.p-cham .bc-tip__i{color:var(--text,#27364A);border-color:currentColor}
+.bc-solo__more{display:inline-block;margin-top:10px;font-size:13.5px;color:var(--primary,#2F5D9F);font-weight:600}
+.p-cham .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#B88A2D 0 var(--p),rgba(39,54,74,.14) var(--p) 100%)}
+.p-cham .bc-range::-moz-range-track{background:rgba(39,54,74,.14)}
+html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{background:linear-gradient(90deg,#F08A3C 0 var(--p),rgba(39,54,74,.14) var(--p) 100%)}

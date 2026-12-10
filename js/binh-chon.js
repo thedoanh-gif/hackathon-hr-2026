@@ -126,9 +126,9 @@ async function init() {
   try { st = await api.state(); } catch {}
   try { me = await api.rpc('hk_whoami', { p_may: may() }); } catch {}
   write(ME_KEY, me);
-  pickTab(); render(true); maybeAsk();
+  pickTab(); render(true); maybeAsk(); drawSolo();
   box.addEventListener('click', onClick);
-  box.addEventListener('input', e => { const m = e.target.closest?.('.bc-memo__in'); if (m) { const o = memos(); o[m.dataset.team] = m.value.trim(); write(MEMO_KEY, o); clearTimeout(saveT.memo); saveT.memo = setTimeout(() => { $('.bc-cmp').innerHTML = compare(); }, 400); return; } onSlide(e, false); });
+  box.addEventListener('input', e => { const m = e.target.closest?.('.bc-memo__in'); if (m) return onMemo(m); onSlide(e, false); });
   box.addEventListener('change', e => onSlide(e, true));
   api.live(() => refresh());
   setInterval(() => { if (!document.hidden) refresh(); }, 5000);
@@ -267,6 +267,7 @@ function render(force) {
     <div class="bc-tabs" role="tablist" aria-label="9 Team">${tabs}</div>
     <div class="bc-work"><div class="bc-panel" role="tabpanel">${panel(tab)}</div><aside class="bc-cmp" aria-label="Điểm bạn đã chấm">${compare()}</aside></div>
     <div class="bc-toast" role="status" aria-live="polite"></div>`;
+  drawSolo();
 }
 function panel(so) {
   const area = teams.find(t => t.so === so)?.mang || '';
@@ -286,7 +287,7 @@ function panel(so) {
     </fieldset>`).join('');
   const sc = scale.length ? `<p class="bc-scale-g">${scale.map(x => `<span><b>${x.tu}–${x.den}</b> ${esc(x.ten)}</span>`).join('')}</p>` : '';
   const memo = me ? `<label class="bc-memo"><span>Ghi chú riêng <small>chỉ mình bạn thấy, để lúc xem lại dễ nhớ</small></span><input type="text" maxlength="120" class="bc-memo__in" data-team="${so}" value="${esc(memos()[so] || '')}" placeholder="VD: demo mượt, nhưng khó áp dụng ở trang trại"></label>` : '';
-  return `${title}${card}${sc}${rows}${memo}<div class="bc-sum">${sumHtml(so)}</div>`;
+  return `${title}${card}${sc}${rows}${memo}<div class="bc-sum" data-so="${so}">${sumHtml(so)}</div>`;
 }
 const memos = () => read(MEMO_KEY) || {};
 function sumHtml(so) {
@@ -332,12 +333,13 @@ function onSlide(e, commit) {
   draft[so] = { ...(myScore(so) || {}), [r.dataset.k]: v }; err[so] = ''; saved[so] = '';
   r.classList.remove('is-unset'); r.style.setProperty('--p', `${(v - 1) / 9 * 100}%`);
   r.closest('fieldset').querySelector('.bc-val').textContent = v;
-  $('.bc-sum').innerHTML = sumHtml(so); $('.bc-cmp').innerHTML = compare();
+  sums(so); const c = $('.bc-cmp'); if (c) c.innerHTML = compare();
+  syncSliders(r);
   if (commit && crit.every(c => draft[so][c.k])) { clearTimeout(saveT[so]); saveT[so] = setTimeout(() => save(so), 400); }
 }
 async function save(so) {
   const d = draft[so]; if (!d) return;
-  saving[so] = true; if (tab === so) $('.bc-sum').innerHTML = sumHtml(so);
+  saving[so] = true; sums(so);
   try {
     const r = await api.rpc('hk_score', { p_member: me.id, p_ma: may(), p_team: so, p_tac_dong: d.tac_dong, p_kha_thi: d.kha_thi, p_trinh_bay: d.trinh_bay });
     me.diem = { ...(me.diem || {}), [so]: d }; write(ME_KEY, me); saved[so] = hm(r.luc || Date.now());
@@ -347,7 +349,37 @@ async function save(so) {
     if (/máy khác|thiết bị|không tìm thấy/i.test(e2.message)) { me = null; write(ME_KEY, null); }
   }
   saving[so] = false;
-  if (tab === so && !$('.bc-range:active')) { $('.bc-sum').innerHTML = sumHtml(so); sig = ''; render(); } else render();
+  sums(so); if (tab === so && !$('.bc-range:active')) { sig = ''; render(); } else render();
+  drawSolo();
+}
+const sums = so => document.querySelectorAll(`.bc-sum[data-so="${so}"]`).forEach(x => { x.innerHTML = sumHtml(so); });
+// hai nơi chấm (mục Bình chọn và ô Team) cùng một Team: kéo bên này, bên kia chạy theo
+function syncSliders(r) {
+  document.querySelectorAll(`.bc-range[data-team="${r.dataset.team}"][data-k="${r.dataset.k}"]`).forEach(x => {
+    if (x === r) return; x.value = r.value; x.classList.remove('is-unset'); x.style.setProperty('--p', r.style.getPropertyValue('--p'));
+    const o = x.closest('fieldset')?.querySelector('.bc-val'); if (o) o.textContent = r.value; });
+}
+/* ---------- chấm ngay trong ô Team (bấm vào Team ở chòm sao) ---------- */
+let soloSo = 0;
+function drawSolo(so = soloSo) {
+  const host = document.getElementById('p-score'); if (!host || !so || +host.dataset.so !== so) return;
+  if (host.contains(document.activeElement) && document.activeElement.matches('input')) return; // đang kéo/gõ thì thôi
+  soloSo = so;
+  const head = `<p class="p-h">Chấm điểm Team ${pad(so)}</p>`;
+  if (!api) { host.innerHTML = ''; return; }
+  host.innerHTML = `${head}<div class="bc-solo">${panel(so)}</div>${me ? '' : ''}<a class="bc-solo__more" href="#binh-chon">Xem điểm bạn đã chấm cả 9 Team →</a>`;
+  if (!host.dataset.bound) {
+    host.dataset.bound = '1';
+    host.addEventListener('click', onClick);
+    host.addEventListener('input', e => { const m = e.target.closest?.('.bc-memo__in'); if (m) return onMemo(m); onSlide(e, false); });
+    host.addEventListener('change', e => onSlide(e, true));
+    host.addEventListener('click', e => { if (e.target.closest('.bc-solo__more')) document.dispatchEvent(new Event('hk:close-panel')); });
+  }
+}
+document.addEventListener('hk:team', e => { soloSo = +e.detail?.so || 0; drawSolo(); });
+function onMemo(m) {
+  const o = memos(); o[m.dataset.team] = m.value.trim(); write(MEMO_KEY, o);
+  document.querySelectorAll(`.bc-memo__in[data-team="${m.dataset.team}"]`).forEach(x => { if (x !== m) x.value = m.value; });
 }
 function toast(t) {
   const el = $('.bc-toast'); if (!el) return;
