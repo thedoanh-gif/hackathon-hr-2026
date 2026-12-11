@@ -284,3 +284,8 @@ html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{backgro
 @media (min-width:900px){.bc-tab b em{font-size:15px}}
 .bc-bar__a{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88)}
 .bc-bar.is-wait .bc-bar__a{color:rgba(255,255,255,.5)}
+/* 11/12: chống rơi chữ (một từ lẻ xuống dòng) */
+p,li,figcaption,.bc-tip__box span{text-wrap:pretty}
+h1,h2,h3,h4,.sprint__h,.bc-modal__name{text-wrap:balance}
+.bc-adm__t td:nth-child(2),.bc-adm__t td:nth-child(2) small{white-space:nowrap}
+.bc-adm__t td:first-child{white-space:nowrap}

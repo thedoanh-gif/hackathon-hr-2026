@@ -432,7 +432,7 @@ function drawAdmin() {
   const by = {}; (s.doi || []).forEach(d => by[d.team] = d);
   const area = so => teams.find(t => t.so === so)?.mang || '';
   const cell = (n, tb) => n ? `${n} phiếu · <b>${tb}</b>` : '—';
-  const rows = order.map((so, i) => { const d = by[so] || {}; return `<tr><td>${i + 1}</td><td><b>Team ${pad(so)}</b><br><small>${esc(area(so))}</small></td>
+  const rows = order.map((so, i) => { const d = by[so] || {}; return `<tr><td>${i + 1}</td><td><b>${esc(area(so))}</b><br><small>Team ${pad(so)}</small></td>
     <td><button type="button" class="bc-sw ${d.mo ? 'on' : ''}" data-a="team" data-team="${so}" ${st.dong ? 'disabled' : ''} aria-pressed="${!!d.mo}"><i></i>${d.mo ? 'Đang mở' : 'Khóa'}</button></td>
     <td class="bc-inf">${adm.edit === so
       ? `<input class="bc-inf__t" data-f="ten" maxlength="60" placeholder="Tên chủ đề / sản phẩm" value="${esc(adm.info?.[so]?.ten || '')}"><input class="bc-inf__d" data-f="mo_ta" maxlength="120" placeholder="Một câu mô tả" value="${esc(adm.info?.[so]?.mo_ta || '')}"><span><button type="button" class="bc-f" data-a="inf-no">Hủy</button><button type="button" class="bc-unlock" data-a="inf-ok" data-team="${so}">Lưu</button></span>`
@@ -445,7 +445,7 @@ function drawAdmin() {
     .sort((x, y) => (y.t ?? -1) - (x.t ?? -1) || (y.b ?? -1) - (x.b ?? -1) || order.indexOf(x.so) - order.indexOf(y.so)); // bằng điểm: ưu tiên điểm BGK
   const topT = rk[0]?.t;
   const rank = rk.map((r, i) => `<tr class="${r.t == null ? 'is-none' : ''}"><td class="bc-rk__n">${r.t == null ? '' : i + 1}</td>
-    <td><b>Team ${pad(r.so)}</b> <small>${esc(area(r.so))}</small></td>
+    <td><b>${esc(area(r.so))}</b> <small>Team ${pad(r.so)}</small></td>
     <td class="num">${r.b != null ? r.b.toFixed(2) : '—'}<small>${r.d.bgk_phieu ? ` · ${r.d.bgk_phieu}` : ''}</small></td>
     <td class="num">${r.c != null ? r.c.toFixed(2) : '—'}<small>${r.d.cbnv_phieu ? ` · ${r.d.cbnv_phieu}` : ''}</small></td>
     <td class="bc-rk__bar"><i style="width:${(r.t || 0) * 10}%"></i></td>
@@ -468,9 +468,9 @@ function drawAdmin() {
       <div><table class="bc-adm__t"><thead><tr><th>TT</th><th>Team</th><th>Chấm điểm</th><th>Chủ đề <small>(hiện cho người chấm khi mở Team)</small></th><th>BGK (TB /10)</th><th>CBNV (TB /10)</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="bc-ppl__n">Điểm một phiếu = ${crit.map(c => `${c.w}% ${c.ten.toLowerCase()}`).join(' + ')}. Chỉ BTC thấy bảng này.</p></div>
       <div class="bc-adm__side">
-        <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Đóng để chốt: không ai chấm hay sửa được nữa. Bảng xếp hạng ở trên vẫn giữ nguyên.</p>
+        <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Chốt điểm: không ai chấm hay sửa được nữa. Bảng xếp hạng vẫn giữ nguyên.</p>
           <button type="button" class="btn ${st.dong ? '' : 'btn--gold'}" data-a="dong">${st.dong ? 'Mở lại' : 'Đóng chấm điểm'}</button></div>
-        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: xóa toàn bộ điểm đã chấm và khóa lại 9 Team. Mọi người vẫn giữ đăng nhập, không phải nhập lại mật khẩu. Chủ đề đã nhập vẫn được giữ.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
+        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Xóa toàn bộ điểm, khóa lại 9 Team. Mọi người vẫn giữ đăng nhập, chủ đề đã nhập vẫn còn.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
         <p class="bc-msg" role="alert">${esc(adm.err || '')}</p>
       </div>
     </div>
