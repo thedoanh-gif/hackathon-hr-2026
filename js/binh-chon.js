@@ -2,7 +2,7 @@
 // - Vào trang: hộp "Bạn là ai?" chọn tên (BGK đầu danh sách), xác nhận. Tên gắn với máy: mỗi máy một tên.
 // - 9 tab cho 9 Team; Team nào trình bày xong BTC mở thì chấm 3 tiêu chí (thang 1–10). Sửa được tới khi BTC đóng.
 //   Không chấm Team mình. Không hiện điểm của người khác.
-// - BTC: …#btc-binh-chon (mật khẩu), mở/khóa từng Team, xem ai đã vào/đã chấm, gỡ khóa, làm lại từ đầu.
+// - BTC: …#btc-binh-chon (mật khẩu), mở/khóa từng Team, xem ai đã vào/đã chấm, đăng xuất một người, làm lại từ đầu.
 // - Cấu hình: data/config.json → supabase_url, supabase_anon, thu_tu_trinh_bay. Xem thử: ?demo-binh-chon
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -470,7 +470,7 @@ function drawAdmin() {
       <div class="bc-adm__side">
         <div class="bc-card"><b>Kết thúc chấm điểm</b><p>Đóng để chốt: không ai chấm hay sửa được nữa. Bảng xếp hạng ở trên vẫn giữ nguyên.</p>
           <button type="button" class="btn ${st.dong ? '' : 'btn--gold'}" data-a="dong">${st.dong ? 'Mở lại' : 'Đóng chấm điểm'}</button></div>
-        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: bỏ toàn bộ điểm, khóa lại 9 Team và gỡ khóa tên trên mọi máy.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
+        <div class="bc-card bc-card--soft"><b>Sau khi chạy thử</b><p>Làm lại từ đầu: xóa toàn bộ điểm đã chấm và khóa lại 9 Team. Mọi người vẫn giữ đăng nhập, không phải nhập lại mật khẩu. Chủ đề đã nhập vẫn được giữ.</p><button type="button" class="btn" data-a="reset">Làm lại từ đầu</button></div>
         <p class="bc-msg" role="alert">${esc(adm.err || '')}</p>
       </div>
     </div>
@@ -500,7 +500,7 @@ async function onAdminClick(e) {
     if (a === 'dong') { if (!st.dong && !confirm('Đóng chấm điểm? Điểm sẽ được chốt.')) { b.disabled = false; return; } await api.rpc('hk_admin_set', { p_pass: P, p_dong: !st.dong, p_cong_bo: null }); }
     if (a === 'inf-ok') { const td = b.closest('td'); await api.rpc('hk_admin_set_info', { p_pass: P, p_team: +b.dataset.team, p_ten: td.querySelector('.bc-inf__t').value, p_mo_ta: td.querySelector('.bc-inf__d').value }); adm.edit = null; refresh(); }
     if (a === 'unlock-ok') { await api.rpc('hk_admin_unlock2', { p_pass: P, p_member: +b.dataset.id, p_giu_diem: !!adm.keep }); adm.unlock = null; }
-    if (a === 'reset') { if (prompt('Làm lại từ đầu: bỏ toàn bộ điểm và gỡ khóa tên trên mọi máy. Gõ LAMLAI để xác nhận.') !== 'LAMLAI') { b.disabled = false; return; } await api.rpc('hk_admin_reset', { p_pass: P }); }
+    if (a === 'reset') { if (prompt('Làm lại từ đầu: xóa toàn bộ điểm đã chấm và khóa lại 9 Team (mọi người vẫn giữ đăng nhập). Gõ LAMLAI để xác nhận.') !== 'LAMLAI') { b.disabled = false; return; } await api.rpc('hk_admin_reset', { p_pass: P }); }
   } catch (err2) { adm.err = err2.message; }
   await refresh(); drawAdmin();
 }
