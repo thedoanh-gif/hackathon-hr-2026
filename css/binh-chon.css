@@ -279,3 +279,8 @@ html[data-theme=galaxy] .p-cham .bc-range::-webkit-slider-runnable-track{backgro
 #bc-app .bc-sp{background:none;border:0;padding:0;margin:6px 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 #bc-app .bc-sp__d{margin:0;font-size:15.5px}
 #bc-app .bc-sp__g{margin-top:0}
+/* 11/12: tên Team (C&B, L&D...) nổi bật hơn trong tab chấm và danh sách điểm */
+.bc-tab b em{font-size:13px;font-weight:700;opacity:1}
+@media (min-width:900px){.bc-tab b em{font-size:15px}}
+.bc-bar__a{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88)}
+.bc-bar.is-wait .bc-bar__a{color:rgba(255,255,255,.5)}

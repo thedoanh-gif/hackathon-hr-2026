@@ -166,3 +166,7 @@
 .sched__dl img{width:26px;height:26px}
 .sched__dln{display:inline-block;vertical-align:middle;margin-top:-8px!important;font-size:13.5px;color:rgba(232,238,247,.72);margin:0 0 10px}
 .sched__dln::after{content:"";display:block;height:10px}
+/* 11/12: nổi bật tên Team (C&B, L&D...), "Team 02" là phụ */
+.sched__day li b{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:10px;font-size:13px;font-weight:500;color:rgba(232,238,247,.6)}
+.sched__day li b small{margin-left:0;font-size:18px;font-weight:700;color:#fff}
+.sched__day li.is-tb b{display:inline;font-size:16px;font-weight:700;color:inherit}
