@@ -569,6 +569,7 @@ function countUp(instant) {
 }
 
 function countdown() {
+  if (!document.getElementById("cd-d")) return; // HR Day đã diễn ra: ô đếm ngược đã thay bằng số liệu
   const target = parseDay(state.program.ngay_hr_day);
   const tick = () => {
     let ms = Math.max(0, target - new Date());

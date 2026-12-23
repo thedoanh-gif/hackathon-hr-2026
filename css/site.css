@@ -867,3 +867,18 @@ mark.hl{color:inherit;background:linear-gradient(transparent 58%, var(--hl,rgba(
 .vcard:-webkit-full-screen{border-radius:0;border:0;aspect-ratio:auto;background:#000;width:100%;height:100%}
 .vcard:-webkit-full-screen video{object-fit:contain}
 @media (max-width:640px){.vbar{right:8px;bottom:8px}.vbar__btn{width:44px;height:44px}}
+/* ---------- 23/12: trang tổng kết (xem trước) ---------- */
+.count--done span{letter-spacing:.08em}
+.sec--end{padding:0 0 40px;min-height:0}
+.sec--end .foot{margin-top:0}
+@media (max-width:960px){
+  .nav{height:auto;min-height:var(--nav-h);flex-wrap:wrap}
+  .nav__in{flex-wrap:wrap;row-gap:0}
+  .nav__links{display:flex;order:5;flex:0 0 100%;gap:20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    padding:2px 0 10px;font-size:14px;white-space:nowrap;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .nav__links::-webkit-scrollbar{display:none}
+  .nav__in>.btn{display:none}
+  html{scroll-padding-top:110px}
+}
+.sec--end .foot{color:var(--text-2,#6B7280);border-top-color:rgba(39,54,74,.14)}
+.sec--end .foot a{color:var(--primary,#2F5D9F)}
