@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/binh-chon.css?v=20261223">
 <link rel="stylesheet" href="css/quan-quan.css?v=20261223b">
 <link rel="stylesheet" href="css/tong-ket.css?v=20261223">
+<link rel="stylesheet" href="css/trang-tong-ket.css?v=20261223">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -53,12 +54,12 @@
   <section class="sec sec--hero" id="mo-dau" data-ground="dark">
     <div class="wrap hero">
       <div class="hero__text">
-        <p class="eyebrow rv" data-ed="html:mo-dau.1">Khối HR · Tập đoàn TH</p>
+        <p class="eyebrow rv" data-ed="html:mo-dau.1">Khối HR · Tập đoàn TH · 05/11 – 15/12/2026</p>
         <h1 class="h1 rv" data-ed="html:mo-dau.2">HR Day<br>Hackathon <mark class="hl">2026</mark></h1>
         <p class="lede rv" id="hero-lede" data-ed="program.thong_diep"></p>
         <div class="hero__cta rv">
-          <a class="btn btn--gold" href="#cac-doi">Xem các Team</a>
-          <a class="btn btn--ghost" href="#lo-trinh">Xem lộ trình</a>
+          <a class="btn btn--gold" href="#quan-quan">Xem Quán quân</a>
+          <a class="btn btn--ghost" href="#cac-doi">Xem các Team</a>
         </div>
         <dl class="stats rv">
           <div><dt><span data-count="9">0</span></dt><dd>Team tham gia</dd></div>
@@ -66,37 +67,17 @@
           <div><dt><span data-count="5">0</span></dt><dd>Tuần thực hiện</dd></div>
         </dl>
       </div>
-      <figure class="hero__media rv">
-        <div class="vcard">
-          <video id="kickoff" muted loop playsinline preload="none"
-                 aria-label="Video kickoff HR Hackathon 2026"
-                 data-src="media/kickoff-play.mp4" data-src-mobile="media/kickoff-play-m.mp4"
-                 poster="media/kickoff-poster.webp" data-poster-mobile="media/kickoff-poster-m.webp"></video>
-          <button class="vcard__play" id="kickoff-play" type="button" aria-label="Phát video kickoff">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-          </button>
-        </div>
-        <figcaption><span class="eyebrow eyebrow--s">Khởi động</span> Video kickoff · 05/11/2026</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 1a2 · VIDEO TỔNG KẾT (23/12/2026): media/tong-ket.mp4, chỉ tải khi bấm phát -->
-  <section class="sec sec--recap" id="video-tong-ket" data-ground="dark">
-    <div class="wrap">
-      <figure class="recap rv">
-        <p class="eyebrow">Video tổng kết</p>
-        <h2 class="recap__h">5 tuần, 9 Team, 9 sản phẩm: nhìn lại HR Hackathon 2026</h2>
-        <p class="recap__sub">Từ kick-off 05/11 đến sân khấu HR Day 15/12, trong hơn 5 phút.</p>
+      <figure class="hero__media hero__media--recap rv" id="video-tong-ket">
         <div class="recap__frame">
           <video src="media/tong-ket.mp4" poster="media/tong-ket-poster.webp" controls playsinline preload="none" aria-label="Video tổng kết HR Hackathon 2026">
             <track kind="subtitles" src="media/tong-ket.vi.vtt" srclang="vi" label="Tiếng Việt">
           </video>
         </div>
-        <figcaption class="recap__meta"><span>Thời lượng <b>5:18</b></span><span>Có phụ đề tiếng Việt <b>(nút CC)</b></span></figcaption>
+        <figcaption><span class="eyebrow eyebrow--s">Video tổng kết</span> 5 tuần, 9 Team, 9 sản phẩm · <b>5:18</b> · có phụ đề (nút CC)</figcaption>
       </figure>
     </div>
   </section>
+
 
   <!-- 1a · QUÁN QUÂN HR DAY (23/12/2026): ảnh data/img/quan-quan-team06*.webp -->
   <section class="sec sec--champ" id="quan-quan" data-ground="dark">
@@ -260,10 +241,10 @@
         <span class="golden__label" data-ed="html:tieu-chi.3">Nguyên tắc vàng</span>
         <blockquote id="golden"></blockquote>
       </figure>
-      <div class="rules rv">
-        <h3 class="h3" data-ed="html:tieu-chi.4">Một số lưu ý</h3>
+      <details class="rules rules--fold rv">
+        <summary><h3 class="h3" data-ed="html:tieu-chi.4">Một số lưu ý</h3><span class="fold__hint">Bấm để xem</span></summary>
         <ul id="rules"></ul>
-      </div>
+      </details>
     </div>
   </section>
 
@@ -277,6 +258,7 @@
         </div>
         <p class="sub rv">Mỗi Team được mở chấm ngay sau phần trình bày. CBNV kéo thanh điểm cho 3 tiêu chí; điểm này chiếm 40% điểm chung cuộc.</p>
       </header>
+      <p class="bc-closed rv"><b>Bình chọn đã đóng</b> lúc 18h00 · 15/12/2026. Cảm ơn Anh/Chị đã chấm điểm cho 9 Team.</p>
       <div id="bc-app"></div>
     </div>
   </section>
@@ -324,8 +306,8 @@
             <li><b>03</b><div><h3 data-ed="html:challenge.8">Slogan + hé lộ</h3><p data-ed="html:challenge.9">Câu chốt và gợi ý chút chút về chủ đề</p></div></li>
           </ol>
           <div class="chal__due">
-            <span class="eyebrow eyebrow--s">Hạn nộp</span>
-            <strong data-ed="html:challenge.10">Hết Chủ nhật 29/11</strong>
+            <span class="eyebrow eyebrow--s">Đã kết thúc</span>
+            <strong data-ed="html:challenge.10">Hạn nộp Chủ nhật 29/11</strong>
             <span class="chal__left" id="chal-left" aria-live="off"></span>
           </div>
           <p class="chal__note" data-ed="html:challenge.11">Quay bằng điện thoại cũng được. Quay xong, gửi video về Ban tổ chức. <b>Có giải thưởng!</b></p>
@@ -371,7 +353,7 @@
               <li><b>03</b><div><h3 data-ed="html:challenge2.8">Đoán số người chọn giống bạn</h3><p data-ed="html:challenge2.9">Khi bấm ☆, nhập số người bạn đoán cũng chọn video đó (tính cả bạn).</p><p class="chal__prize" data-ed="html:challenge2.14">Thưởng người chọn đúng video được bình chọn nhiều nhất và đoán gần số người nhất.</p></div></li>
             </ol>
             <div class="chal__due">
-              <span class="eyebrow eyebrow--s">Hạn bình chọn</span>
+              <span class="eyebrow eyebrow--s">Đã kết thúc · hạn bình chọn</span>
               <strong id="c2-due" data-ed="html:challenge2.10">15h00 Thứ Tư, 02/12/2026</strong>
               <span class="chal__left" id="c2-count"></span>
             </div>
@@ -441,11 +423,25 @@
   <!-- 2 · LỘ TRÌNH -->
   <section class="sec sec--road" id="lo-trinh" data-ground="light">
     <div class="wrap">
+      <div class="road__top">
       <header class="sec__head">
         <p class="eyebrow rv" data-ed="html:lo-trinh.1">Lộ trình 5 tuần</p>
         <h2 class="h2 rv" data-ed="html:lo-trinh.2">Hành trình 5 tuần:<br>từ ý tưởng đến <mark class="hl">sân khấu HR Day</mark></h2>
-        <p class="sub rv" id="road-sub" data-ed="html:lo-trinh.3"><i>Lộ trình thực hiện cụ thể và chi tiết cho từng tuần.</i></p>
+        <p class="sub rv" id="road-sub" data-ed="html:lo-trinh.3"><i>Chương trình đã đi qua những mốc nào, bắt đầu từ buổi kick-off 05/11.</i></p>
       </header>
+      <figure class="road__kick rv">
+        <div class="vcard">
+          <video id="kickoff" muted loop playsinline preload="none"
+                 aria-label="Video kickoff HR Hackathon 2026"
+                 data-src="media/kickoff-play.mp4" data-src-mobile="media/kickoff-play-m.mp4"
+                 poster="media/kickoff-poster.webp" data-poster-mobile="media/kickoff-poster-m.webp"></video>
+          <button class="vcard__play" id="kickoff-play" type="button" aria-label="Phát video kickoff">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <figcaption><span class="eyebrow eyebrow--s">Khởi động</span> Video kickoff · 05/11/2026</figcaption>
+      </figure>
+      </div>
       <div class="rbar rv" id="road-bar" role="group" aria-label="Tổng quan lộ trình"></div>
       <button type="button" class="road__back" id="road-back" hidden>← Quay lại tuần này</button>
       <div class="road is-collapsed" id="road">

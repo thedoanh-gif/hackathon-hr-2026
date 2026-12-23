@@ -190,8 +190,9 @@ function renderCriteria() {
       ${c.ty_trong ? `<b class="crit2__w">${c.ty_trong}%</b>` : ''}
       <h3 class="crit2__t" data-ed="program.tieu_chi.${i}.ten">${esc(c.ten)}</h3>
       ${c.cau_hoi ? `<p class="crit2__q" data-ed="program.tieu_chi.${i}.cau_hoi">${esc(c.cau_hoi)}</p>` : ''}
+      ${c.mo_ta || (c.goi_y || []).length ? `<details class="crit2__more"><summary>Xem chi tiết</summary>
       ${c.mo_ta ? `<p class="crit2__d" data-ed="program.tieu_chi.${i}.mo_ta">${esc(c.mo_ta)}</p>` : ''}
-      ${(c.goi_y || []).length ? `<ul class="crit2__g">${c.goi_y.map((g, k) => `<li data-ed="program.tieu_chi.${i}.goi_y.${k}">${esc(g)}</li>`).join('')}</ul>` : ''}
+      ${(c.goi_y || []).length ? `<ul class="crit2__g">${c.goi_y.map((g, k) => `<li data-ed="program.tieu_chi.${i}.goi_y.${k}">${esc(g)}</li>`).join('')}</ul>` : ''}</details>` : ''}
       ${c.ty_trong ? `<i class="crit2__bar" style="--w:${c.ty_trong / wmax * 100}%"></i>` : ''}
     </div>`).join('');
   if ((P.thang_diem || []).length) { $('#crit-scale').classList.add('crit2__scale--chips'); $('#crit-scale').innerHTML = `<span class="crit2__sl">Thang điểm 1–10</span>${P.thang_diem.map(x => `<span class="crit2__chip"><b>${x.tu}–${x.den}</b>${esc(x.ten)}</span>`).join('')}`; }
