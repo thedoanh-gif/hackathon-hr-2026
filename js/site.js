@@ -648,6 +648,7 @@ async function initGalaxy() {
     addEventListener('hashchange', route); route();
     $('#panel-close').onclick = closePanel;
     document.addEventListener('hk:open-team', e => selectTeam(e.detail.so)); // mở từ lưới video: giữ nguyên vị trí trang
+    document.addEventListener('click', e => { const b = e.target.closest('[data-open-content]'); const t = b && state.teams.find(x => x.so === +b.dataset.openContent); if (t) openViewer(t); }); // nút "Xem bài trình bày" ở mục Quán quân
     addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('open') && !document.querySelector('dialog[open]')) closePanel(); });
     // bấm ra ngoài thì ẩn bảng; bỏ qua thao tác vừa mở bảng (thẻ video, danh sách, chòm sao) và hộp thoại
     const inside = e => e.composedPath().some(n => n.matches?.('#panel, dialog'));

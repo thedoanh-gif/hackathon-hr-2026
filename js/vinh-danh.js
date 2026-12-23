@@ -54,7 +54,7 @@ function openView(i) {
 }
 
 (async function () {
-  const sec = $('#vinh-danh'); if (!sec) return;
+  const sec = $('#vinh-danh') || $('#quan-quan'); if (!sec) return;
   let ch = {}, teams = [];
   try { ch = await load('data/challenge.json'); } catch {}
   try { teams = (await load('data/teams.json')).doi || []; } catch {}
@@ -62,6 +62,10 @@ function openView(i) {
   // Thành viên Team thắng
   const ul = $('#win-members'), team = teams.find(t => t.so === +ul?.dataset.team);
   if (ul && team) ul.innerHTML = team.thanh_vien.map(m => `<li>${esc(m.ten)}<small>${esc(m.don_vi)}</small></li>`).join('');
+
+  // Thành viên Team Quán quân HR Day (mục #quan-quan)
+  const cu = $('#champ-members'), champ = teams.find(t => t.so === +cu?.dataset.team);
+  if (cu && champ) cu.innerHTML = champ.thanh_vien.map(m => `<li${m.ten === champ.doi_truong ? ' class="is-cap"' : ''}>${esc(m.ten)}<small>${m.ten === champ.doi_truong ? 'Đội trưởng · ' : ''}${esc(m.don_vi)}</small></li>`).join('');
 
   const kq = ch.challenge2?.ket_qua || {};
   const v = player(kq.video, kq.poster);
