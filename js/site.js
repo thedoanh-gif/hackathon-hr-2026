@@ -585,10 +585,31 @@ function kickoffVideo() {
   const mob = MOBILE.matches;
   if (mob && v.dataset.posterMobile) v.poster = v.dataset.posterMobile;
   if (!v.dataset.src) { btn.hidden = true; return; } // bản đóng gói không kèm video: chỉ hiện ảnh bìa
-  const start = () => { if (!v.src) v.src = mob ? v.dataset.srcMobile : v.dataset.src; v.play().then(() => card.classList.add('is-playing')).catch(() => {}); };
+  const start = () => { if (!v.src) v.src = mob ? v.dataset.srcMobile : v.dataset.src; v.play().then(() => card.classList.add('is-playing')).catch(() => card.classList.remove('is-playing')); };
   btn.onclick = () => { v.controls = true; v.muted = false; start(); };
+  v.addEventListener('playing', () => card.classList.add('is-playing'));
+  v.addEventListener('error', () => card.classList.remove('is-playing'));
   if (REDUCED) return;
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) start(); else if (!v.paused) v.pause(); }, { threshold: .5 }).observe(v);
+  let inView = false;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) start(); else if (!v.paused) v.pause(); }, { threshold: .5 }).observe(v);
+  watchStall(v, card, () => inView);
+}
+
+// Video báo "đang phát" nhưng hình đứng yên (mạng chậm, trình duyệt treo bộ giải mã):
+// đếm khung hình thật sự hiện ra; kẹt ~3 giây thì phát lại, ~6 giây thì tải lại, vẫn kẹt thì hiện lại nút phát.
+function watchStall(v, card, active) {
+  let frames = 0, last = -1, stuck = 0;
+  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  if (rvfc) { const tick = () => { frames++; v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
+  const progress = () => rvfc ? frames : v.currentTime;
+  setInterval(() => {
+    if (!active() || v.paused || document.hidden || !v.src) { stuck = 0; last = progress(); return; }
+    const p = progress(); if (p !== last) { last = p; stuck = 0; return; }
+    stuck++;
+    if (stuck === 2) { v.pause(); v.play().catch(() => {}); }
+    else if (stuck === 4) { const t = v.currentTime; v.load(); v.currentTime = t; v.play().catch(() => {}); }
+    else if (stuck === 6) card.classList.remove('is-playing');
+  }, 1500);
 }
 
 /* ---------- chòm sao 3D ---------- */
