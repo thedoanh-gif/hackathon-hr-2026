@@ -1,3 +1,4 @@
+import { videoBar } from './vctl.js';
 // HR Hackathon 2026 · giao diện v2
 // Dữ liệu: data/program.json, data/teams.json, data/updates.json (không ghi chủ đề vào đây).
 
@@ -586,7 +587,8 @@ function kickoffVideo() {
   if (mob && v.dataset.posterMobile) v.poster = v.dataset.posterMobile;
   if (!v.dataset.src) { btn.hidden = true; return; } // bản đóng gói không kèm video: chỉ hiện ảnh bìa
   const start = () => { if (!v.src) v.src = mob ? v.dataset.srcMobile : v.dataset.src; v.play().then(() => card.classList.add('is-playing')).catch(() => card.classList.remove('is-playing')); };
-  btn.onclick = () => { v.controls = true; v.muted = false; start(); };
+  btn.onclick = () => { v.controls = true; card.classList.add('is-native'); v.muted = false; start(); };
+  videoBar(card, v, { sound: false }); // file kickoff không có tiếng: chỉ nút toàn màn hình
   v.addEventListener('playing', () => card.classList.add('is-playing'));
   v.addEventListener('error', () => card.classList.remove('is-playing'));
   if (REDUCED) return;
