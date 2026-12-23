@@ -469,8 +469,21 @@ function openViewer(t) {
   }
   $('#viewer-body').innerHTML = html;
   v.showModal();
-  let i = 0; const S = nd.slides || [];
-  const go = d => { if (!S.length) return; i = (i + d + S.length) % S.length; $('#slide-img').src = S[i]; $('#slide-n').textContent = `${i + 1} / ${S.length}`; };
+  let i = 0; const S = nd.slides || [], V = nd.videos || [];
+  // video nhúng trong slide: nút phát đặt đúng chỗ video trên slide, chỉ tải video khi bấm
+  const vid = () => {
+    const box = $('.slides'); if (!box) return;
+    box.querySelectorAll('.sv').forEach(x => x.remove());
+    V.filter(x => x.trang === i + 1).forEach(x => {
+      const [l, t, w, h] = x.box, el = document.createElement('div');
+      el.className = 'sv'; el.style.cssText = `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+      el.innerHTML = `<button class="sv__play" type="button" aria-label="Phát video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Phát video</span></button>`;
+      el.querySelector('button').onclick = () => { el.innerHTML = `<video src="${esc(x.src)}" controls autoplay playsinline></video>`; };
+      box.appendChild(el);
+    });
+  };
+  const go = d => { if (!S.length) return; i = (i + d + S.length) % S.length; $('#slide-img').src = S[i]; $('#slide-n').textContent = `${i + 1} / ${S.length}`; vid(); };
+  vid(); v.addEventListener('close', () => $$('.slides video').forEach(x => x.pause()), { once: true });
   v.onclick = e => { if (e.target === v || e.target.closest('[data-close]')) v.close(); const b = e.target.closest('[data-s]'); if (b) go(+b.dataset.s); };
   v.onkeydown = e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
   let sx = null; const img = $('#slide-img');

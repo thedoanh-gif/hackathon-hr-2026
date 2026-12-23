@@ -326,7 +326,19 @@
           "data/reveal/team-05/slides/18.webp"
         ],
         "tai_lieu": [],
-        "video": null
+        "video": null,
+        "videos": [
+          {
+            "trang": 2,
+            "src": "data/reveal/team-05/videos/slide-02.mp4",
+            "box": [
+              26.55,
+              17.25,
+              54.66,
+              72.88
+            ]
+          }
+        ]
       },
       "tien_do": "khoi_dong"
     },
@@ -405,7 +417,29 @@
           "data/reveal/team-06/slides/37.webp"
         ],
         "tai_lieu": [],
-        "video": null
+        "video": null,
+        "videos": [
+          {
+            "trang": 11,
+            "src": "data/reveal/team-06/videos/slide-11.mp4",
+            "box": [
+              6.82,
+              28.06,
+              59.69,
+              59.44
+            ]
+          },
+          {
+            "trang": 24,
+            "src": "data/reveal/team-06/videos/slide-24.mp4",
+            "box": [
+              0.16,
+              0.28,
+              99.69,
+              99.44
+            ]
+          }
+        ]
       },
       "tien_do": "thong_nhat"
     },
