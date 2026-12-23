@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/tieu-chi.css?v=20261209c">
 <link rel="stylesheet" href="css/vinh-danh.css?v=20261211a">
 <link rel="stylesheet" href="css/binh-chon.css?v=20261223">
-<link rel="stylesheet" href="css/quan-quan.css?v=20261223">
+<link rel="stylesheet" href="css/quan-quan.css?v=20261223b">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -81,29 +81,40 @@
 
   <!-- 1a · QUÁN QUÂN HR DAY (23/12/2026): ảnh data/img/quan-quan-team06*.webp -->
   <section class="sec sec--champ" id="quan-quan" data-ground="dark">
-    <div class="wrap champ">
-      <div class="champ__text">
-        <p class="eyebrow rv">Kết quả chung cuộc · HR Day 15/12/2026</p>
-        <h2 class="h2 rv">Quán quân<br><mark class="hl">HR Hackathon 2026</mark></h2>
-        <div class="champ__card rv">
-          <span class="champ__badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4"/><path d="M12 13v4M8.5 20h7l-.8-3h-5.4z"/></svg></span>
-          <p class="champ__team">Team 06 <span>· L&amp;D</span></p>
-          <p class="champ__label">Sản phẩm</p>
-          <h3 class="champ__prod">Thỉnh kinh ED</h3>
-          <p class="champ__desc">Mang “bộ kinh” làm video bài giảng về cho người làm đào tạo.</p>
-          <ul class="champ__members" id="champ-members" data-team="6" aria-label="Thành viên Team 06"></ul>
-          <div class="champ__cta">
-            <button class="btn btn--gold" type="button" data-open-content="6">Xem bài trình bày</button>
-            <a class="btn btn--ghost" href="#cac-doi">Xem các Team</a>
+    <div class="wrap">
+      <header class="sec__head sec__head--row champ__head">
+        <div>
+          <p class="eyebrow rv">Kết quả chung cuộc · HR Day 15/12/2026</p>
+          <h2 class="h2 rv">Quán quân <mark class="hl">HR Hackathon 2026</mark></h2>
+        </div>
+        <p class="sub rv">Sau 5 tuần và 9 Team, giải Quán quân duy nhất của chương trình thuộc về Team 06.</p>
+      </header>
+      <div class="champ">
+        <figure class="champ__photo rv">
+          <img src="data/img/quan-quan-team06.webp" srcset="data/img/quan-quan-team06-s.webp 860w, data/img/quan-quan-team06.webp 1600w" sizes="(max-width:900px) 100vw, 700px" width="1600" height="1142" loading="lazy" decoding="async" alt="Team 06 nhận bảng Quán quân HR Hackathon 2026 trên sân khấu HR Day">
+          <figcaption><span>Lễ trao giải · 15/12/2026</span>Reimagine HR: Where Human Meets AI</figcaption>
+        </figure>
+        <article class="champ__card rv">
+          <div class="champ__top">
+            <span class="champ__badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4"/><path d="M12 13v4M8.5 20h7l-.8-3h-5.4z"/></svg></span>
+            <p class="champ__label">Quán quân</p>
           </div>
-        </div>
+          <h3 class="champ__team">Team 06 <span>· L&amp;D</span></h3>
+          <div class="champ__block">
+            <p class="champ__label">Sản phẩm</p>
+            <p class="champ__prod">Thỉnh kinh ED</p>
+            <p class="champ__desc">Mang “bộ kinh” làm video bài giảng về cho người làm đào tạo.</p>
+          </div>
+          <div class="champ__block">
+            <p class="champ__label">5 thành viên</p>
+            <ul class="champ__members" id="champ-members" data-team="6" aria-label="Thành viên Team 06"></ul>
+          </div>
+          <div class="champ__cta">
+            <button class="btn btn--gold btn--sm" type="button" data-open-content="6">Xem bài trình bày</button>
+            <a class="btn btn--ghost btn--sm" href="#cac-doi">Xem các Team</a>
+          </div>
+        </article>
       </div>
-      <figure class="champ__photo rv">
-        <div class="champ__frame">
-          <img src="data/img/quan-quan-team06.webp" srcset="data/img/quan-quan-team06-s.webp 860w, data/img/quan-quan-team06.webp 1600w" sizes="(max-width:900px) 100vw, 640px" width="1600" height="1142" loading="lazy" decoding="async" alt="Team 06 nhận bảng Quán quân HR Hackathon 2026 trên sân khấu HR Day">
-        </div>
-        <figcaption><span class="eyebrow eyebrow--s">Lễ trao giải</span> Reimagine HR: Where Human Meets AI</figcaption>
-      </figure>
     </div>
   </section>
 
@@ -479,7 +490,7 @@
 <script type="module" src="js/site.js?v=20261223b"></script>
 <script type="module" src="js/challenge.js?v=20261201e"></script>
 <script type="module" src="js/video.js?v=20261210"></script>
-<script type="module" src="js/vinh-danh.js?v=20261223"></script>
+<script type="module" src="js/vinh-danh.js?v=20261223b"></script>
 <script type="module" src="js/binh-chon.js?v=20261211b"></script>
 </body>
 </html>
