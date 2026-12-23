@@ -289,3 +289,6 @@ p,li,figcaption,.bc-tip__box span{text-wrap:pretty}
 h1,h2,h3,h4,.sprint__h,.bc-modal__name{text-wrap:balance}
 .bc-adm__t td:nth-child(2),.bc-adm__t td:nth-child(2) small{white-space:nowrap}
 .bc-adm__t td:first-child{white-space:nowrap}
+
+/* 23/12: HR Day đã xong, ẩn phần chấm điểm trong ô Team (dữ liệu giữ nguyên; xoá dòng này để hiện lại) */
+.p-cham{display:none!important}
