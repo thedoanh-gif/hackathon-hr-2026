@@ -1,6 +1,8 @@
 // Challenge #1 · Team Reveal
 // Dữ liệu: data/challenge.json (video thông báo, hạn nộp). Lưới video các Team nằm ở video.js.
 
+import { videoBar } from './vctl.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const MOBILE = matchMedia('(max-width: 640px)').matches;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,10 +21,9 @@ function wireVideo(card, { autoplay = false } = {}) {
     if (!v.src) v.src = MOBILE && v.dataset.srcMobile ? v.dataset.srcMobile : v.dataset.src;
     v.play().then(() => card.classList.add('is-playing')).catch(() => {});
   };
-  btn.onclick = () => {
-    document.querySelectorAll('video').forEach(o => { if (o !== v && !o.paused && !o.muted) o.pause(); });
-    v.controls = true; v.muted = false; v.loop = false; start();
-  };
+  const solo = () => document.querySelectorAll('video').forEach(o => { if (o !== v && !o.paused && !o.muted) o.pause(); });
+  btn.onclick = () => { solo(); v.controls = true; card.classList.add('is-native'); v.muted = false; v.loop = false; start(); };
+  videoBar(card, v, { sound: true, onSound: () => { solo(); start(); } });
   if (!autoplay || REDUCED) return;
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting) { if (v.muted) start(); } else if (!v.paused) v.pause();

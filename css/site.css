@@ -853,3 +853,17 @@ mark.hl{color:inherit;background:linear-gradient(transparent 58%, var(--hl,rgba(
 .pk-lead__art{position:absolute;right:18px;top:12px;width:96px;height:auto}
 @media (max-width:600px){ .secret__art{width:120px} .pk-lead{padding-right:22px;padding-top:96px} .pk-lead__art{right:auto;left:18px;top:8px;width:84px} }
 @media (max-width:600px){ .secret__ghost{max-height:400px;overflow:hidden} }
+
+/* ---------- nút video tự chạy: tắt/bật tiếng + toàn màn hình (js/vctl.js) ---------- */
+.vbar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}
+.vbar__btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(22,36,58,.6);
+  backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.vbar__btn svg{width:20px;height:20px}
+.vbar__btn:hover{background:var(--accent);transform:scale(1.06)}
+.vbar__btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vcard.is-native .vbar{display:none}
+.vcard:fullscreen{border-radius:0;border:0;aspect-ratio:auto;background:#000}
+.vcard:fullscreen video{object-fit:contain}
+.vcard:-webkit-full-screen{border-radius:0;border:0;aspect-ratio:auto;background:#000;width:100%;height:100%}
+.vcard:-webkit-full-screen video{object-fit:contain}
+@media (max-width:640px){.vbar{right:8px;bottom:8px}.vbar__btn{width:44px;height:44px}}
